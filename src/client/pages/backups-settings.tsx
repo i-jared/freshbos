@@ -173,7 +173,7 @@ export function BackupsSettingsPage() {
                 justifyContent: "space-between",
                 gap: 12,
                 padding: "10px 12px",
-                border: "1px solid var(--border, #d8dee4)",
+                border: "1px solid var(--border, var(--border))",
                 borderRadius: 8,
               }}
             >
@@ -274,7 +274,7 @@ export function BackupsSettingsPage() {
 
 function R2Note({ docsUrl }: { docsUrl: string | undefined }) {
   return (
-    <p style={{ margin: 0, fontSize: 13, color: "#8a4b00" }}>
+    <p style={{ margin: 0, fontSize: 13, color: "var(--amber)" }}>
       Uploaded files kept in your R2 bucket (receipts, attachments, logos) aren't in this file.{" "}
       {docsUrl ? (
         <a href={docsUrl} target="_blank" rel="noopener noreferrer">
@@ -386,7 +386,7 @@ function ConfirmDialog({
         style={{ display: "grid", gap: 12, fontSize: 13.5, lineHeight: 1.5 }}
       >
         {pending.kind === "restorePoint" ? (
-          <p style={{ margin: 0, color: "#8a4b00" }}>
+          <p style={{ margin: 0, color: "var(--amber)" }}>
             The whole database goes back to {formatWhen(pending.point.createdAt)}. Everything
             entered since is lost{pending.undo ? "" : " (you can undo this restore afterwards)"}.{" "}
             {APP_NAME} restarts; you may need to sign in again.
@@ -396,7 +396,7 @@ function ConfirmDialog({
           </p>
         ) : null}
         {pending.kind === "upload" ? (
-          <p style={{ margin: 0, color: "#b91c1c" }}>
+          <p style={{ margin: 0, color: "var(--red)" }}>
             Every record in {APP_NAME} is replaced with the contents of{" "}
             <strong>{pending.file.name}</strong>, and everyone is signed out. A restore point is
             saved first.

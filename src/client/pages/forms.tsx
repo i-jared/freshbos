@@ -1821,7 +1821,7 @@ function ClientForm({
                         gridTemplateColumns: "1fr 1fr 1.4fr 1fr auto",
                         gap: 8,
                         padding: 10,
-                        background: "#f8fafc",
+                        background: "var(--wash)",
                         border: "1px solid var(--border)",
                         borderRadius: 6,
                         alignItems: "center",
@@ -1963,7 +1963,7 @@ function ClientForm({
           style={{
             border: "1px solid var(--border)",
             borderRadius: 8,
-            background: "#f8fafc",
+            background: "var(--wash)",
             padding: 18,
             display: "grid",
             gap: 16,
@@ -2622,7 +2622,7 @@ function ExpenseForm({
             style={{
               padding: 16,
               borderRadius: 8,
-              background: "#f8fafc",
+              background: "var(--wash)",
               border: "1px solid var(--border)",
               display: "grid",
               gap: 12,
@@ -2847,11 +2847,11 @@ function ExpenseForm({
                       display: "flex",
                       alignItems: "center",
                       padding: "0 12px",
-                      background: "#f0fdf4",
-                      border: "1px solid #bbf7d0",
+                      background: "var(--green-soft)",
+                      border: "1px solid var(--green-line)",
                       borderRadius: 6,
                       fontWeight: 700,
-                      color: "#15803d",
+                      color: "var(--green)",
                     }}
                   >
                     {money(billableTotal, f.currencyCode)}
@@ -2870,7 +2870,7 @@ function ExpenseForm({
             style={{
               border: "1px solid var(--border)",
               borderRadius: 8,
-              background: "#f8fafc",
+              background: "var(--wash)",
               padding: 18,
               fontSize: 13,
               color: "var(--text-muted)",
@@ -2889,7 +2889,7 @@ function ExpenseForm({
             style={{
               border: "1px solid var(--border)",
               borderRadius: 8,
-              background: "#f8fafc",
+              background: "var(--wash)",
               padding: 18,
               display: "flex",
               flexDirection: "column",
@@ -2931,9 +2931,9 @@ function ExpenseForm({
 
             <label
               style={{
-                border: "2px dashed #93c5fd",
-                borderRadius: 8,
-                background: "#f0f7ff",
+                border: "1.5px dashed var(--border-strong)",
+                borderRadius: 2,
+                background: "var(--wash)",
                 padding: "20px 16px",
                 textAlign: "center",
                 cursor: "pointer",
@@ -2968,7 +2968,7 @@ function ExpenseForm({
             />
 
             {f.receiptUrl && !receiptHref ? (
-              <div role="alert" style={{ fontSize: 12.5, color: "#b91c1c" }}>
+              <div role="alert" style={{ fontSize: 12.5, color: "var(--red)" }}>
                 This receipt link can't be previewed. Upload the file again to replace it.
               </div>
             ) : null}
@@ -2992,7 +2992,7 @@ function ExpenseForm({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    background: "#f1f5f9",
+                    background: "var(--wash)",
                   }}
                 >
                   <span
@@ -3024,7 +3024,7 @@ function ExpenseForm({
                       width: "100%",
                       maxHeight: 360,
                       objectFit: "contain",
-                      background: "#f8fafc",
+                      background: "var(--wash)",
                     }}
                   />
                 )}
@@ -4726,7 +4726,7 @@ export function PaymentModal({
         <MoneyInput value={amount} onChange={setAmount} currency={currency} />
       </Field>
       {excessCents > 0 ? (
-        <p role="alert" style={{ margin: "-4px 0 12px", fontSize: 13, color: "#b45309" }}>
+        <p role="alert" style={{ margin: "-4px 0 12px", fontSize: 13, color: "var(--amber)" }}>
           This is {money(fromMinor(excessCents), currency)} more than the{" "}
           {money(outstanding, currency)} still owed. The extra{" "}
           {money(fromMinor(excessCents), currency)} becomes credit on the client's account.

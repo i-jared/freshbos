@@ -11,8 +11,12 @@ export function AuthLayout({ children, wide = false }: { children: ReactNode; wi
     <div className="auth-page">
       <div className={`auth-card${wide ? " wide" : ""}`}>
         <div className="auth-brand">
-          <LogoMark size={36} />
-          <span className="auth-brand-name">{APP_NAME}</span>
+          <LogoMark size={52} />
+          <span className="lockup-divider" aria-hidden="true" />
+          <span className="lockup-text">
+            <span className="auth-brand-name">{APP_NAME}</span>
+            <span className="auth-brand-kind">Ledger</span>
+          </span>
         </div>
         {children}
       </div>

@@ -769,7 +769,7 @@ export function InvoicesPage() {
           "—";
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <div className="cell-main" style={{ fontWeight: 600, color: "#0d1b2a" }}>
+            <div className="cell-main" style={{ fontWeight: 600, color: "var(--text)" }}>
               {cName}
             </div>
             <div className="cell-sub">
@@ -795,7 +795,7 @@ export function InvoicesPage() {
           <div
             className="cell-sub"
             style={{
-              color: "#213343",
+              color: "var(--text)",
               fontSize: 13,
               display: "block",
               maxWidth: 340,
@@ -824,7 +824,10 @@ export function InvoicesPage() {
               {formatDate(i.createDate)}
             </div>
             {daysOverdue > 0 ? (
-              <div className="cell-sub" style={{ color: "#d92b2b", fontSize: 12, fontWeight: 500 }}>
+              <div
+                className="cell-sub"
+                style={{ color: "var(--red)", fontSize: 12, fontWeight: 500 }}
+              >
                 Due {daysOverdue} {daysOverdue === 1 ? "day" : "days"} ago
               </div>
             ) : i.dueDate ? (
@@ -847,7 +850,7 @@ export function InvoicesPage() {
         const badgeLabel = invoiceBadgeLabel(i, today);
         return (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
-            <div className="cell-main" style={{ fontWeight: 700, color: "#0d1b2a" }}>
+            <div className="cell-main" style={{ fontWeight: 700, color: "var(--text)" }}>
               {moneyCode(i.amount, i.currencyCode ?? defaultCurrency())}
             </div>
             <div className="cell-sub" style={{ marginTop: 2 }}>
@@ -904,34 +907,38 @@ export function InvoicesPage() {
 
       {
         <>
-          {/* 3-Column Currency-Scoped KPI Strip */}
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-              <label
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: "var(--accent)",
-                  cursor: "pointer",
-                }}
-              >
-                <span>in</span>
+          {/* Currency-scoped figures; each one filters the list. */}
+          <div className="figure-block">
+            <div className="summary-links">
+              {(
+                [
+                  ["overdue", "overdue", kpiTotals.overdue],
+                  ["outstanding", "total outstanding", kpiTotals.outstanding],
+                  ["draft", "in draft", kpiTotals.draft],
+                ] as const
+              ).map(([bucket, caption, total]) => (
+                <button
+                  key={bucket}
+                  type="button"
+                  className={`sl link${kpiBucketFilter === bucket ? " is-on" : ""}`}
+                  aria-pressed={kpiBucketFilter === bucket}
+                  onClick={() => toggleKpiBucket(bucket)}
+                >
+                  <span className="amt">
+                    {formatMoneyWhole(total, kpiCurrency, business.locale)}
+                    <span className="cur-sub">{kpiCurrency}</span>
+                  </span>
+                  <span className="cap">{caption}</span>
+                </button>
+              ))}
+            </div>
+            {usedCurrencies.length > 1 ? (
+              <label className="figure-currency">
+                Totals in
                 <select
                   value={kpiCurrency}
                   onChange={(e) => setKpiCurrency(e.target.value)}
                   aria-label="KPI Currency"
-                  style={{
-                    border: "none",
-                    background: "transparent",
-                    color: "var(--accent)",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: "pointer",
-                    outline: "none",
-                  }}
                 >
                   {usedCurrencies.map((c) => (
                     <option key={c} value={c}>
@@ -940,93 +947,7 @@ export function InvoicesPage() {
                   ))}
                 </select>
               </label>
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                textAlign: "center",
-                padding: "8px 0 14px",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => toggleKpiBucket("overdue")}
-                style={{
-                  background: kpiBucketFilter === "overdue" ? "#eef6fc" : "transparent",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "10px 12px",
-                  cursor: "pointer",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "clamp(20px, 6vw, 30px)",
-                    fontWeight: 700,
-                    color: "var(--accent)",
-                    lineHeight: 1.15,
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {formatMoneyWhole(kpiTotals.overdue, kpiCurrency, business.locale)}
-                </div>
-                <div style={{ fontSize: 13, color: "#5a6b7c", marginTop: 4 }}>overdue</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => toggleKpiBucket("outstanding")}
-                style={{
-                  background: kpiBucketFilter === "outstanding" ? "#eef6fc" : "transparent",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "10px 12px",
-                  cursor: "pointer",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "clamp(20px, 6vw, 30px)",
-                    fontWeight: 700,
-                    color: "var(--accent)",
-                    lineHeight: 1.15,
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {formatMoneyWhole(kpiTotals.outstanding, kpiCurrency, business.locale)}
-                </div>
-                <div style={{ fontSize: 13, color: "#5a6b7c", marginTop: 4 }}>
-                  total outstanding
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => toggleKpiBucket("draft")}
-                style={{
-                  background: kpiBucketFilter === "draft" ? "#eef6fc" : "transparent",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "10px 12px",
-                  cursor: "pointer",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "clamp(20px, 6vw, 30px)",
-                    fontWeight: 700,
-                    color: "var(--accent)",
-                    lineHeight: 1.15,
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {formatMoneyWhole(kpiTotals.draft, kpiCurrency, business.locale)}
-                </div>
-                <div style={{ fontSize: 13, color: "#5a6b7c", marginTop: 4 }}>in draft</div>
-              </button>
-            </div>
+            ) : null}
           </div>
 
           {/* Recently Updated 4-Card Strip */}
@@ -1654,7 +1575,7 @@ function ImportInvoicesCsvModal({
                 <ul
                   role="alert"
                   style={{
-                    color: "#b91c1c",
+                    color: "var(--red)",
                     fontSize: 12.5,
                     margin: "8px 0 0",
                     paddingLeft: 18,
@@ -1745,7 +1666,7 @@ function ImportInvoicesCsvModal({
                     ))}
                   </div>
                   {missingRequired.length > 0 ? (
-                    <p role="alert" style={{ color: "#b91c1c", fontSize: 12.5 }}>
+                    <p role="alert" style={{ color: "var(--red)", fontSize: 12.5 }}>
                       Choose which column holds the{" "}
                       {missingRequired.map((c) => c.label.toLowerCase()).join(" and ")}.
                     </p>
@@ -1778,7 +1699,10 @@ function ImportInvoicesCsvModal({
                               </td>
                               <td>{r.dueDate || "—"}</td>
                               <td
-                                style={{ color: r.problem ? "#b91c1c" : "#15803d", fontSize: 12 }}
+                                style={{
+                                  color: r.problem ? "var(--red)" : "var(--green)",
+                                  fontSize: 12,
+                                }}
                               >
                                 {r.problem ?? "Ready"}
                               </td>
@@ -1790,7 +1714,7 @@ function ImportInvoicesCsvModal({
                   )}
                 </>
               ) : csvText.trim() ? (
-                <p role="alert" style={{ color: "#b91c1c", fontSize: 12.5 }}>
+                <p role="alert" style={{ color: "var(--red)", fontSize: 12.5 }}>
                   No rows found. The first line must be a header row followed by at least one data
                   row.
                 </p>
@@ -2257,7 +2181,7 @@ export function InvoiceDetailPage() {
           gap: 12,
         }}
       >
-        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, color: "#0d1b2a" }}>
+        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, color: "var(--text)" }}>
           Invoice {inv.invoiceNumber ?? inv.sourceId}
         </h1>
 
@@ -2469,12 +2393,12 @@ export function InvoiceDetailPage() {
             justifyContent: "space-between",
             gap: 12,
             background: "var(--accent-soft)",
-            border: "1px solid #99caff",
+            border: "1px solid var(--blue-line)",
             borderLeft: "4px solid var(--accent)",
             borderRadius: 6,
             padding: "12px 16px",
             marginBottom: 20,
-            color: "#0d1b2a",
+            color: "var(--text)",
             fontSize: 13.5,
           }}
         >
@@ -2689,7 +2613,7 @@ export function InvoiceDetailPage() {
             </table>
           </div>
         ) : (
-          <div style={{ padding: "20px 24px", color: "#5a6b7c", fontSize: 13.5 }}>
+          <div style={{ padding: "20px 24px", color: "var(--text-muted)", fontSize: 13.5 }}>
             No payments recorded for this invoice yet. Click <strong>Add a Payment</strong> to
             record one.
           </div>
@@ -2760,12 +2684,13 @@ export function InvoiceDetailPage() {
                     gap: 12,
                     fontSize: 13,
                     paddingBottom: 10,
-                    borderBottom: idx < historyItems.length - 1 ? "1px solid #eef2f6" : "none",
+                    borderBottom:
+                      idx < historyItems.length - 1 ? "1px solid var(--border)" : "none",
                   }}
                 >
-                  <span style={{ color: "#5a6b7c" }}>{ev.date}</span>
-                  <span style={{ fontWeight: 600, color: "#0d1b2a" }}>{ev.actor}</span>
-                  <span style={{ color: "#213343" }}>{ev.text}</span>
+                  <span style={{ color: "var(--text-muted)" }}>{ev.date}</span>
+                  <span style={{ fontWeight: 600, color: "var(--text)" }}>{ev.actor}</span>
+                  <span style={{ color: "var(--text)" }}>{ev.text}</span>
                 </div>
               ))}
             </div>
@@ -3331,7 +3256,7 @@ export function RecurringTemplatesPage() {
               <div style={{ fontSize: 28, fontWeight: 700, color: "var(--accent)" }}>
                 {formatMoneyWhole(total, cur, business.locale)} {cur}
               </div>
-              <div style={{ fontSize: 13, color: "#5a6b7c", marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 4 }}>
                 active recurring revenue per cycle
               </div>
             </div>
@@ -3557,14 +3482,20 @@ function RetainerUsageCell({ period, currency }: { period: RetainerPeriod; curre
       {included != null && included > 0 && (
         <div
           aria-hidden
-          style={{ height: 4, borderRadius: 2, background: "var(--line, #e5e7eb)", maxWidth: 160 }}
+          style={{
+            height: 4,
+            borderRadius: 2,
+            background: "var(--line, var(--border))",
+            maxWidth: 160,
+          }}
         >
           <div
             style={{
               width: `${pct}%`,
               height: "100%",
               borderRadius: 2,
-              background: over || pct >= 90 ? "var(--danger, #dc2626)" : "var(--accent, #2563eb)",
+              background:
+                over || pct >= 90 ? "var(--danger, var(--red))" : "var(--accent, var(--blue))",
             }}
           />
         </div>

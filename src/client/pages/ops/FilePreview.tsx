@@ -72,7 +72,7 @@ export function SafePdfFrame({
   return (
     <div
       role={state.status === "error" ? "alert" : "status"}
-      style={{ color: "#cbd5e1", fontSize: 13, padding: 24, textAlign: "center" }}
+      style={{ color: "var(--border-strong)", fontSize: 13, padding: 24, textAlign: "center" }}
     >
       {state.status === "error" ? state.message : "Loading preview…"}
     </div>
@@ -82,7 +82,7 @@ export function SafePdfFrame({
 /** Shown instead of a preview when a file type can't be displayed safely. */
 export function NoPreview({ filename }: { filename?: string | null }) {
   return (
-    <div style={{ color: "#cbd5e1", fontSize: 13, padding: 24, textAlign: "center" }}>
+    <div style={{ color: "var(--border-strong)", fontSize: 13, padding: 24, textAlign: "center" }}>
       No preview is available for {filename ? <strong>{filename}</strong> : "this file"}. Download
       it to open it.
     </div>

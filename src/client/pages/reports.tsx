@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
@@ -10,11 +10,11 @@ import {
   Minimize2,
   Printer,
   Settings,
-  Sparkles,
   Star,
   X,
 } from "lucide-react";
 import type { ReportExplanation } from "../../server/ai/intelligence";
+import { AskComposer } from "../components/AskComposer";
 import { useAgentSession } from "../lib/agent";
 import { apiGet, apiSend, errorMessage } from "../lib/api";
 import { EmptyState, Loading } from "../components/ui";
@@ -319,204 +319,7 @@ function loadFavorites(): string[] {
   return [];
 }
 
-/**
- * Line-art SVG icon for each report card & clipboard.
- */
-function ReportSvgIcon({ kind, size = 28 }: { kind: ReportIconKind; size?: number }) {
-  const stroke = "var(--accent)";
-  const common = {
-    width: size,
-    height: size,
-    viewBox: "0 0 32 32",
-    fill: "none",
-    stroke,
-    strokeWidth: 1.6,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-
-  switch (kind) {
-    case "tax-summary":
-    case "tax-payments":
-    case "bank-reconciliation":
-      // Classical bank / government columns building
-      return (
-        <svg {...common}>
-          <path d="M4 12L16 5L28 12H4Z" fill="var(--accent-soft)" />
-          <line x1="7" y1="12" x2="7" y2="23" />
-          <line x1="13" y1="12" x2="13" y2="23" />
-          <line x1="19" y1="12" x2="19" y2="23" />
-          <line x1="25" y1="12" x2="25" y2="23" />
-          <rect x="4" y="23" width="24" height="3.5" rx="0.5" fill="var(--accent-soft)" />
-        </svg>
-      );
-    case "invoice-details":
-      return (
-        <svg {...common}>
-          <rect x="6" y="4" width="16" height="22" rx="2" fill="var(--accent-soft)" />
-          <line x1="10" y1="9" x2="18" y2="9" />
-          <line x1="10" y1="13" x2="18" y2="13" />
-          <line x1="10" y1="17" x2="14" y2="17" />
-          <circle cx="21" cy="21" r="4.5" fill="#fff" />
-          <line x1="24.2" y1="24.2" x2="27.5" y2="27.5" />
-        </svg>
-      );
-    case "expense-report":
-      return (
-        <svg {...common}>
-          <circle cx="15" cy="17" r="9" fill="var(--accent-soft)" />
-          <path d="M15 8V17H24" />
-          <path d="M18 5C22.5 5.8 26 9.5 26.5 14H18V5Z" fill="#bfdbfe" />
-        </svg>
-      );
-    case "item-sales":
-      return (
-        <svg {...common}>
-          <path d="M6 16L16 6H25V15L15 25L6 16Z" fill="var(--accent-soft)" />
-          <circle cx="21" cy="11" r="1.5" fill={stroke} />
-          <path d="M13 18C13 19.2 14 20 15.2 20C16.5 20 17.2 19.2 17.2 18.2C17.2 17 15.8 16.6 14.8 16.2C13.8 15.8 13 15.2 13 14.2C13 13.2 13.9 12.5 15.2 12.5C16.4 12.5 17.2 13.2 17.2 14.2" />
-        </svg>
-      );
-    case "revenue-by-client":
-    case "accounts-payable-aging":
-      return (
-        <svg {...common}>
-          <path d="M5 13L7 6H25L27 13" fill="var(--accent-soft)" />
-          <path d="M5 13C5 14.7 6.3 16 8 16C9.7 16 11 14.7 11 13C11 14.7 12.3 16 14 16C15.7 16 17 14.7 17 13C17 14.7 18.3 16 20 16C21.7 16 23 14.7 23 13C23 14.7 24.3 16 26 16" />
-          <rect x="7" y="16" width="18" height="10" fill="#fff" />
-          <line x1="16" y1="18.5" x2="16" y2="23.5" />
-          <line x1="13.5" y1="21" x2="18.5" y2="21" />
-        </svg>
-      );
-    case "recurring-revenue":
-    case "recurring-revenue-details":
-    case "cash-flow":
-      return (
-        <svg {...common}>
-          <path d="M7 16A9 9 0 0 1 23.5 11" />
-          <polyline points="20 11 24 11 24 7" />
-          <path d="M25 16A9 9 0 0 1 8.5 21" />
-          <polyline points="12 21 8 21 8 25" />
-          <circle cx="16" cy="16" r="4.5" fill="var(--accent-soft)" />
-        </svg>
-      );
-    case "accounts-aging":
-      return (
-        <svg {...common}>
-          <path d="M9 5H23" />
-          <path d="M9 27H23" />
-          <path d="M11 5V10L16 16L21 10V5" fill="var(--accent-soft)" />
-          <path d="M11 27V22L16 16L21 22V27" fill="var(--accent-soft)" />
-        </svg>
-      );
-    case "payments-collected":
-    case "online-payments":
-      return (
-        <svg {...common}>
-          <path d="M12 9L10 5H22L20 9" />
-          <path
-            d="M8 19C8 13.5 11.5 9 16 9C20.5 9 24 13.5 24 19C24 23.5 21 26 16 26C11 26 8 23.5 8 19Z"
-            fill="var(--accent-soft)"
-          />
-          <line x1="16" y1="13.5" x2="16" y2="21.5" />
-          <path d="M18 15.5C18 14.5 17 14 16 14C14.8 14 14 14.6 14 15.6C14 16.8 18 16.8 18 18.4C18 19.4 17.2 20 16 20C14.8 20 14 19.4 14 18.5" />
-        </svg>
-      );
-    case "credit-balance":
-      return (
-        <svg {...common}>
-          <circle cx="16" cy="16" r="10" fill="var(--accent-soft)" />
-          <line x1="16" y1="10.5" x2="16" y2="21.5" />
-          <path d="M18.5 13C18.5 11.8 17.4 11 16 11C14.5 11 13.5 11.8 13.5 13C13.5 14.8 18.5 14.8 18.5 17C18.5 18.2 17.5 19 16 19C14.5 19 13.5 18.2 13.5 17" />
-        </svg>
-      );
-    case "balance-sheet":
-      return (
-        <svg {...common}>
-          <rect x="6" y="6" width="20" height="20" rx="2.5" fill="var(--accent-soft)" />
-          <line x1="6" y1="11.5" x2="26" y2="11.5" />
-          <line x1="11" y1="4" x2="11" y2="8" />
-          <line x1="21" y1="4" x2="21" y2="8" />
-          <line x1="10" y1="16" x2="22" y2="16" />
-          <line x1="10" y1="20" x2="18" y2="20" />
-        </svg>
-      );
-    case "profit-loss":
-      return (
-        <svg {...common}>
-          <circle cx="10" cy="10" r="3" fill="var(--accent-soft)" />
-          <path d="M6 19C6 16.5 7.8 15 10 15C12.2 15 14 16.5 14 19" />
-          <circle cx="22" cy="10" r="3" fill="var(--accent-soft)" />
-          <path d="M18 19C18 16.5 19.8 15 22 15C24.2 15 26 16.5 26 19" />
-          <circle cx="16" cy="22" r="4.5" fill="var(--accent-soft)" />
-          <line x1="16" y1="19.5" x2="16" y2="24.5" />
-        </svg>
-      );
-    case "general-ledger":
-    case "journal-entry":
-    case "audit-log":
-      return (
-        <svg {...common}>
-          <rect x="7" y="5" width="18" height="22" rx="2" fill="var(--accent-soft)" />
-          <line x1="11" y1="5" x2="11" y2="27" />
-          <line x1="15" y1="11" x2="21" y2="11" />
-          <line x1="15" y1="15" x2="21" y2="15" />
-          <line x1="15" y1="19" x2="19" y2="19" />
-        </svg>
-      );
-    case "trial-balance":
-      return (
-        <svg {...common}>
-          <line x1="16" y1="6" x2="16" y2="25" />
-          <line x1="10" y1="25" x2="22" y2="25" />
-          <line x1="7" y1="11" x2="25" y2="11" />
-          <path d="M7 11L4.5 18H9.5L7 11Z" fill="var(--accent-soft)" />
-          <path d="M25 11L22.5 18H27.5L25 11Z" fill="var(--accent-soft)" />
-        </svg>
-      );
-    case "mileage":
-      return (
-        <svg {...common}>
-          <path
-            d="M5 21L7.5 14.5C8 13 9 12 10.5 12H21.5C23 12 24 13 24.5 14.5L27 21V24H5V21Z"
-            fill="var(--accent-soft)"
-          />
-          <line x1="5" y1="21" x2="27" y2="21" />
-          <circle cx="10" cy="24" r="2" fill="#fff" />
-          <circle cx="22" cy="24" r="2" fill="#fff" />
-        </svg>
-      );
-    case "time-entry-details":
-      return (
-        <svg {...common}>
-          <circle cx="16" cy="16" r="10" fill="var(--accent-soft)" />
-          <polyline points="16 10 16 16 20 18.5" />
-        </svg>
-      );
-    case "retainer-summary":
-    case "project-profitability":
-    case "profitability-details":
-      return (
-        <svg {...common}>
-          <rect x="6" y="6" width="20" height="20" rx="2" fill="var(--accent-soft)" />
-          <polyline points="10 20 14 15 18 17 22 11" />
-          <circle cx="22" cy="11" r="1.5" fill={stroke} />
-        </svg>
-      );
-    case "team-utilization":
-      return (
-        <svg {...common}>
-          <circle cx="13" cy="11" r="3.5" fill="var(--accent-soft)" />
-          <path d="M7 23C7 19.5 9.6 17 13 17C16.4 17 19 19.5 19 23" />
-          <circle cx="22" cy="14" r="3" fill="var(--accent-soft)" />
-          <path d="M19 23C19.5 20.5 21 19 23.5 19C25.5 19 27 20.5 27 23" />
-        </svg>
-      );
-  }
-}
-
 export function ReportsPage() {
-  const navigate = useNavigate();
   const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
 
   useEffect(() => {
@@ -532,374 +335,60 @@ export function ReportsPage() {
     setFavorites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const go = (id: string) =>
-    navigate({ to: "/reports/$reportId", params: (p) => ({ ...p, reportId: id }) });
-
-  // Build 4 clipboard slots for Favorite Reports
   const favReports = favorites
     .map((id) => ALL_REPORTS.find((r) => r.id === id))
     .filter((r): r is ReportDef => Boolean(r));
-  const clipboardSlots: Array<ReportDef | null> = [
-    favReports[0] ?? null,
-    favReports[1] ?? null,
-    favReports[2] ?? null,
-    favReports[3] ?? null,
-  ];
+
+  const reportRow = (r: ReportDef) => {
+    const isFav = favorites.includes(r.id);
+    return (
+      <li key={r.id}>
+        <Link to="/reports/$reportId" params={{ reportId: r.id }} className="report-row">
+          <span className="report-row-title">{r.title}</span>
+          <span className="report-row-desc">{r.desc}</span>
+        </Link>
+        <button
+          type="button"
+          className={`report-star${isFav ? " is-on" : ""}`}
+          onClick={(e) => toggleFavorite(r.id, e)}
+          aria-pressed={isFav}
+          aria-label={isFav ? `Remove ${r.title} from favorites` : `Add ${r.title} to favorites`}
+          title={isFav ? "Remove from favorites" : "Add to favorites"}
+        >
+          <Star size={14} fill={isFav ? "currentColor" : "none"} />
+        </button>
+      </li>
+    );
+  };
 
   return (
-    <div style={{ maxWidth: 920, paddingBottom: 48 }}>
-      <div
-        style={{
-          borderBottom: "1px solid #e2e8f0",
-          paddingBottom: 14,
-          marginBottom: 22,
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            fontSize: 28,
-            fontWeight: 800,
-            color: "var(--text)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Reports
-        </h1>
+    <div className="reports-hub">
+      <div className="page-head">
+        <div>
+          <h1>Reports</h1>
+        </div>
       </div>
 
-      {/* Favorite Reports 4 Clipboard Cards Strip */}
-      <section style={{ marginBottom: 32 }}>
-        <h2
-          style={{
-            fontSize: 16,
-            fontWeight: 700,
-            color: "var(--text)",
-            margin: "0 0 16px 0",
-          }}
-        >
-          Favorite Reports
-        </h2>
-        <div
-          style={{
-            display: "flex",
-            gap: 14,
-            flexWrap: "wrap",
-          }}
-        >
-          {clipboardSlots.map((slot, idx) =>
-            slot ? (
-              <div
-                key={slot.id}
-                onClick={() => go(slot.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && go(slot.id)}
-                style={{
-                  width: 170,
-                  height: 210,
-                  background: "#ffffff",
-                  border: "1px solid #cbd5e1",
-                  borderRadius: 6,
-                  boxShadow: "0 2px 5px rgba(15, 23, 42, 0.06)",
-                  position: "relative",
-                  cursor: "pointer",
-                  padding: "22px 14px 16px",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  transition: "border-color 0.15s, box-shadow 0.15s",
-                }}
-              >
-                {/* Top gray clipboard clip */}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -6,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    width: 68,
-                    height: 10,
-                    background: "#cbd5e1",
-                    borderRadius: "4px 4px 2px 2px",
-                  }}
-                />
-                {/* Star button */}
-                <button
-                  type="button"
-                  onClick={(e) => toggleFavorite(slot.id, e)}
-                  aria-label={`Unfavorite ${slot.title}`}
-                  title="Remove from Favorite Reports"
-                  style={{
-                    position: "absolute",
-                    top: 8,
-                    right: 8,
-                    background: "none",
-                    border: 0,
-                    padding: 4,
-                    cursor: "pointer",
-                    color: "#3b82f6",
-                  }}
-                >
-                  <Star size={14} fill="#3b82f6" stroke="#3b82f6" />
-                </button>
+      <AskComposer
+        placeholder="Ask for a number, or describe the report you need"
+        suggestions={[
+          "Summarize profit and loss for this year",
+          "Who owes us money, and how late is it?",
+          "Where did spending change most this quarter?",
+        ]}
+      />
 
-                {/* Circular blue SVG icon */}
-                <div
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: "50%",
-                    border: "1.5px solid #bfdbfe",
-                    background: "#f0f7ff",
-                    display: "grid",
-                    placeItems: "center",
-                    marginTop: 4,
-                  }}
-                >
-                  <ReportSvgIcon kind={slot.icon} size={26} />
-                </div>
+      {favReports.length > 0 ? (
+        <section className="report-group">
+          <h2>Favorites</h2>
+          <ul className="report-list">{favReports.map(reportRow)}</ul>
+        </section>
+      ) : null}
 
-                {/* Divider line */}
-                <div
-                  style={{
-                    width: "86%",
-                    height: 2,
-                    background: "#94a3b8",
-                    marginTop: 14,
-                    marginBottom: 12,
-                  }}
-                />
-
-                {/* Bold centered report title */}
-                <div
-                  style={{
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    color: "var(--text)",
-                    textAlign: "center",
-                    lineHeight: 1.3,
-                    marginBottom: "auto",
-                  }}
-                >
-                  {slot.title}
-                </div>
-
-                {/* Subtle bottom skeleton bars */}
-                <div style={{ width: "86%", display: "flex", flexDirection: "column", gap: 5 }}>
-                  <div
-                    style={{ height: 4, width: "100%", background: "#e2e8f0", borderRadius: 2 }}
-                  />
-                  <div
-                    style={{
-                      height: 4,
-                      width: "75%",
-                      background: "#e2e8f0",
-                      borderRadius: 2,
-                      margin: "0 auto",
-                    }}
-                  />
-                  <div
-                    style={{
-                      height: 4,
-                      width: "55%",
-                      background: "#f1f5f9",
-                      borderRadius: 2,
-                      margin: "0 auto",
-                    }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div
-                key={`empty-slot-${idx}`}
-                style={{
-                  width: 170,
-                  height: 210,
-                  background: "#ffffff",
-                  border: "1px solid #dce3ec",
-                  borderRadius: 6,
-                  position: "relative",
-                  padding: "22px 18px 18px",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                }}
-              >
-                {/* Top gray clipboard clip */}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -6,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    width: 68,
-                    height: 10,
-                    background: "#dce3ec",
-                    borderRadius: "4px 4px 2px 2px",
-                  }}
-                />
-
-                {/* Empty circle ring */}
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: "50%",
-                    border: "2.5px solid #dbeafe",
-                    marginTop: 6,
-                  }}
-                />
-
-                {/* Horizontal divider bar */}
-                <div
-                  style={{
-                    width: "92%",
-                    height: 2,
-                    background: "#cbd5e1",
-                    marginTop: 14,
-                    marginBottom: 14,
-                  }}
-                />
-
-                {/* 3 gray skeleton lines + secondary block */}
-                <div
-                  style={{
-                    width: "92%",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 8,
-                    alignItems: "center",
-                  }}
-                >
-                  <div
-                    style={{ width: "68%", height: 7, background: "#e2e8f0", borderRadius: 2 }}
-                  />
-                  <div
-                    style={{
-                      width: "100%",
-                      height: 7,
-                      background: "#dce3ec",
-                      borderRadius: 2,
-                      marginTop: 4,
-                    }}
-                  />
-                  <div
-                    style={{ width: "92%", height: 7, background: "#e2e8f0", borderRadius: 2 }}
-                  />
-                  <div
-                    style={{ width: "78%", height: 7, background: "#e2e8f0", borderRadius: 2 }}
-                  />
-                </div>
-              </div>
-            ),
-          )}
-        </div>
-      </section>
-
-      {/* All 5 Report Categories in a 2-Column Card Grid */}
       {CATEGORIES.map((cat) => (
-        <section key={cat.group} style={{ marginBottom: 30 }}>
-          <h2
-            style={{
-              fontSize: 16,
-              fontWeight: 700,
-              color: "var(--text)",
-              margin: "0 0 12px 0",
-            }}
-          >
-            {cat.group}
-          </h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 360px))",
-              gap: 14,
-            }}
-          >
-            {cat.reports.map((r) => {
-              const isFav = favorites.includes(r.id);
-              return (
-                <div
-                  key={r.id}
-                  onClick={() => go(r.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && go(r.id)}
-                  style={{
-                    background: "#ffffff",
-                    border: "1px solid #cbd5e1",
-                    borderRadius: 6,
-                    padding: "16px 34px 16px 16px",
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 14,
-                    position: "relative",
-                    cursor: "pointer",
-                    minHeight: 84,
-                    transition: "border-color 0.15s, box-shadow 0.15s",
-                  }}
-                >
-                  <div
-                    style={{
-                      flexShrink: 0,
-                      width: 34,
-                      height: 34,
-                      display: "grid",
-                      placeItems: "center",
-                      marginTop: 2,
-                    }}
-                  >
-                    <ReportSvgIcon kind={r.icon} size={30} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: "var(--text)",
-                        marginBottom: 4,
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      {r.title}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 12.5,
-                        color: "#64748b",
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      {r.desc}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={(e) => toggleFavorite(r.id, e)}
-                    aria-label={isFav ? `Unfavorite ${r.title}` : `Favorite ${r.title}`}
-                    title={isFav ? "Remove from Favorite Reports" : "Add to Favorite Reports"}
-                    style={{
-                      position: "absolute",
-                      top: 8,
-                      right: 8,
-                      background: "none",
-                      border: 0,
-                      padding: 4,
-                      cursor: "pointer",
-                      color: isFav ? "#3b82f6" : "#64748b",
-                    }}
-                  >
-                    <Star
-                      size={14}
-                      fill={isFav ? "#3b82f6" : "none"}
-                      stroke={isFav ? "#3b82f6" : "#64748b"}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+        <section key={cat.group} className="report-group">
+          <h2>{cat.group}</h2>
+          <ul className="report-list">{cat.reports.map(reportRow)}</ul>
         </section>
       ))}
     </div>
@@ -1337,29 +826,17 @@ function ReportDetailView() {
               disabled={explaining || isLoading}
               onClick={handleExplainReport}
             >
-              <Sparkles size={14} />
-              {explaining ? "Analyzing with Neon…" : "Explain with Gemini 4"}
+              {explaining ? "Reading the report…" : "Explain this report"}
             </button>
             {/* More Actions dropdown */}
             <div style={{ position: "relative" }}>
               <button
                 type="button"
+                className="btn sm"
                 onClick={() => setMoreActionsOpen((o) => !o)}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  background: "none",
-                  border: 0,
-                  color: "#475569",
-                  fontSize: 16,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  padding: "8px 6px",
-                }}
               >
                 <span>More Actions</span>
-                <ChevronDown size={18} strokeWidth={2.4} />
+                <ChevronDown size={15} />
               </button>
 
               {moreActionsOpen && (
@@ -1374,7 +851,7 @@ function ReportDetailView() {
                       right: 0,
                       top: "calc(100% + 4px)",
                       background: "#ffffff",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--border-strong)",
                       borderRadius: 6,
                       boxShadow: "0 10px 25px rgba(15, 23, 42, 0.12)",
                       minWidth: 220,
@@ -1395,7 +872,7 @@ function ReportDetailView() {
                         border: 0,
                         textAlign: "left",
                         fontSize: 13.5,
-                        color: "#0f172a",
+                        color: "var(--text)",
                         cursor: "pointer",
                       }}
                     >
@@ -1415,7 +892,7 @@ function ReportDetailView() {
                         border: 0,
                         textAlign: "left",
                         fontSize: 13.5,
-                        color: "#0f172a",
+                        color: "var(--text)",
                         cursor: "pointer",
                       }}
                     >
@@ -1445,11 +922,11 @@ function ReportDetailView() {
           alignItems: "center",
           gap: 4,
           background: "#ffffff",
-          border: "1px solid #cbd5e1",
+          border: "1px solid var(--border-strong)",
           borderRight: 0,
           borderRadius: "6px 0 0 6px",
           padding: "8px 10px",
-          color: "#475569",
+          color: "var(--text-muted)",
           cursor: "pointer",
           boxShadow: "0 2px 6px rgba(15, 23, 42, 0.08)",
         }}
@@ -1466,9 +943,7 @@ function ReportDetailView() {
         >
           <div className="ai-report-explainer-head">
             <div>
-              <div className="ai-hub-kicker">
-                <Sparkles size={12} /> AI FINANCIAL COMMENTARY · {explanation.model}
-              </div>
+              <div className="ai-hub-kicker">Commentary from {explanation.model}</div>
               <h3>{explanation.headline}</h3>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -1530,7 +1005,7 @@ function ReportDetailView() {
           maxWidth: isSheetExpanded ? "100%" : 880,
           margin: "0 auto",
           background: "#ffffff",
-          border: "1px solid #cbd5e1",
+          border: "1px solid var(--border-strong)",
           borderRadius: 8,
           boxShadow: "0 2px 8px rgba(15, 23, 42, 0.05)",
           padding: isWideReport ? "28px 16px 40px" : "42px 44px 56px",
@@ -1562,10 +1037,10 @@ function ReportDetailView() {
             >
               {data?.title ?? def.title}
             </h2>
-            <div style={{ fontSize: 14, color: "#475569", lineHeight: 1.45 }}>
+            <div style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.45 }}>
               {data?.companyName || profile.name || "Your Company"}
             </div>
-            <div style={{ fontSize: 14, color: "#475569", lineHeight: 1.45 }}>
+            <div style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.45 }}>
               {data?.subtitle ??
                 (appliedMethod === "cash"
                   ? `Payments Collected (${cur})`
@@ -1593,7 +1068,7 @@ function ReportDetailView() {
                 </button>
               </div>
             ) : null}
-            <div style={{ fontSize: 14, color: "#475569", lineHeight: 1.45 }}>
+            <div style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.45 }}>
               {data?.dateRangeLabel ??
                 (asOfMode ? `As of ${appliedEnd}` : `For ${appliedStart} - ${appliedEnd}`)}
             </div>
@@ -1604,9 +1079,9 @@ function ReportDetailView() {
               type="button"
               onClick={() => setDrawerOpen(true)}
               style={{
-                background: "#f1f5f9",
-                color: "#334155",
-                border: "1px solid #cbd5e1",
+                background: "var(--wash)",
+                color: "var(--text-muted)",
+                border: "1px solid var(--border-strong)",
                 borderRadius: 999,
                 padding: "5px 12px",
                 fontSize: 12,
@@ -1628,7 +1103,7 @@ function ReportDetailView() {
               type="button"
               onClick={() => setExpanded((e) => !e)}
               style={{
-                background: "#7c8b9e",
+                background: "var(--text-faint)",
                 color: "#ffffff",
                 border: 0,
                 borderRadius: 999,
@@ -1657,7 +1132,7 @@ function ReportDetailView() {
             className="report-table-scroll"
             style={{
               overflowX: "auto",
-              borderBottom: "1px solid #e2e8f0",
+              borderBottom: "1px solid var(--border)",
               paddingBottom: 6,
             }}
           >
@@ -1721,11 +1196,13 @@ function ReportDetailView() {
                       key={rIdx}
                       style={{
                         borderTop: isTotal
-                          ? "3px double #cbd5e1"
+                          ? "3px double var(--border-strong)"
                           : isSubtotal
-                            ? "1px solid #cbd5e1"
+                            ? "1px solid var(--border-strong)"
                             : undefined,
-                        borderBottom: isTotal ? "3px double var(--text)" : "1px solid #e2e8f0",
+                        borderBottom: isTotal
+                          ? "3px double var(--text)"
+                          : "1px solid var(--border)",
                       }}
                     >
                       <td
@@ -1755,7 +1232,10 @@ function ReportDetailView() {
                           }}
                         >
                           {row.icon === "cogs" && (
-                            <FileText size={12} style={{ color: "#475569", flexShrink: 0 }} />
+                            <FileText
+                              size={12}
+                              style={{ color: "var(--text-muted)", flexShrink: 0 }}
+                            />
                           )}
                           <span>{row.label}</span>
                         </span>
@@ -1793,7 +1273,7 @@ function ReportDetailView() {
                               fontWeight: isSubtotal || isTotal || row.badgeCells ? 700 : 400,
                               fontSize: compact ? 11.5 : isTotal ? 13.5 : 13,
                               color: isGreenMargin
-                                ? "#2b8a00"
+                                ? "var(--green)"
                                 : isPositiveClickable
                                   ? "var(--accent)"
                                   : "var(--text)",
@@ -1831,7 +1311,7 @@ function ReportDetailView() {
                 style={{
                   margin: 0,
                   fontSize: 12.5,
-                  color: "#64748b",
+                  color: "var(--text-faint)",
                   lineHeight: 1.5,
                 }}
               >
@@ -1864,7 +1344,7 @@ function ReportDetailView() {
               width: 360,
               maxWidth: "92vw",
               background: "#ffffff",
-              borderLeft: "1px solid #cbd5e1",
+              borderLeft: "1px solid var(--border-strong)",
               boxShadow: "-8px 0 28px rgba(15, 23, 42, 0.14)",
               zIndex: 120,
               display: "flex",
@@ -1875,7 +1355,7 @@ function ReportDetailView() {
             <div
               style={{
                 padding: "18px 22px",
-                borderBottom: "1px solid #e2e8f0",
+                borderBottom: "1px solid var(--border)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -1915,7 +1395,7 @@ function ReportDetailView() {
                 style={{
                   background: "none",
                   border: 0,
-                  color: "#64748b",
+                  color: "var(--text-faint)",
                   cursor: "pointer",
                   padding: 4,
                 }}
@@ -1958,11 +1438,11 @@ function ReportDetailView() {
                     onChange={(e) => setDraftEnd(e.target.value)}
                     style={{ width: "100%" }}
                   />
-                  <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 6 }}>
+                  <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 6 }}>
                     Balances include every transaction up to and including this date.
                   </div>
                   {draftError && (
-                    <div role="alert" style={{ fontSize: 12, color: "#b91c1c", marginTop: 6 }}>
+                    <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginTop: 6 }}>
                       {draftError}
                     </div>
                   )}
@@ -2007,7 +1487,7 @@ function ReportDetailView() {
                         style={{
                           display: "block",
                           fontSize: 11.5,
-                          color: "#64748b",
+                          color: "var(--text-faint)",
                           marginBottom: 4,
                         }}
                       >
@@ -2028,7 +1508,7 @@ function ReportDetailView() {
                         style={{
                           display: "block",
                           fontSize: 11.5,
-                          color: "#64748b",
+                          color: "var(--text-faint)",
                           marginBottom: 4,
                         }}
                       >
@@ -2046,7 +1526,7 @@ function ReportDetailView() {
                     </div>
                   </div>
                   {draftError && (
-                    <div role="alert" style={{ fontSize: 12, color: "#b91c1c", marginTop: 8 }}>
+                    <div role="alert" style={{ fontSize: 12, color: "var(--red)", marginTop: 8 }}>
                       {draftError}
                     </div>
                   )}
@@ -2077,8 +1557,8 @@ function ReportDetailView() {
                         border:
                           draftMethod === "accrual"
                             ? "1.5px solid var(--accent)"
-                            : "1px solid #cbd5e1",
-                        background: draftMethod === "accrual" ? "#f0f7ff" : "#ffffff",
+                            : "1px solid var(--border-strong)",
+                        background: draftMethod === "accrual" ? "var(--accent-soft)" : "#ffffff",
                         borderRadius: 6,
                         cursor: "pointer",
                       }}
@@ -2094,7 +1574,7 @@ function ReportDetailView() {
                         <div style={{ fontSize: 13.5, fontWeight: 700, color: "var(--text)" }}>
                           Accrual (Income Billed)
                         </div>
-                        <div style={{ fontSize: 12, color: "#64748b" }}>
+                        <div style={{ fontSize: 12, color: "var(--text-faint)" }}>
                           Includes invoices and expenses as soon as they are issued
                         </div>
                       </div>
@@ -2109,8 +1589,8 @@ function ReportDetailView() {
                         border:
                           draftMethod === "cash"
                             ? "1.5px solid var(--accent)"
-                            : "1px solid #cbd5e1",
-                        background: draftMethod === "cash" ? "#f0f7ff" : "#ffffff",
+                            : "1px solid var(--border-strong)",
+                        background: draftMethod === "cash" ? "var(--accent-soft)" : "#ffffff",
                         borderRadius: 6,
                         cursor: "pointer",
                       }}
@@ -2126,7 +1606,7 @@ function ReportDetailView() {
                         <div style={{ fontSize: 13.5, fontWeight: 700, color: "var(--text)" }}>
                           Cash (Payments Collected)
                         </div>
-                        <div style={{ fontSize: 12, color: "#64748b" }}>
+                        <div style={{ fontSize: 12, color: "var(--text-faint)" }}>
                           Includes income only when payments are collected
                         </div>
                       </div>
@@ -2196,7 +1676,7 @@ function ReportDetailView() {
             <div
               style={{
                 padding: "14px 22px",
-                borderTop: "1px solid #e2e8f0",
+                borderTop: "1px solid var(--border)",
                 display: "flex",
                 justifyContent: "flex-end",
                 gap: 10,
@@ -2213,7 +1693,7 @@ function ReportDetailView() {
                   opacity: draftError ? 0.5 : 1,
                   background: "var(--green)",
                   color: "#ffffff",
-                  border: "1px solid #2e8f02",
+                  border: "1px solid var(--green)",
                   borderRadius: 5,
                   padding: "8px 22px",
                   fontSize: 14,

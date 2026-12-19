@@ -489,7 +489,7 @@ export function PaymentsPage() {
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 5,
-                    color: "#4f46e5",
+                    color: "var(--blue)",
                     fontWeight: 500,
                   }}
                 >
@@ -896,7 +896,7 @@ export function PaymentsPage() {
               <div
                 className="card pad"
                 style={{
-                  background: "#f8fafc",
+                  background: "var(--wash)",
                   border: "2px solid var(--ui-green)",
                   borderRadius: 8,
                   padding: "14px 16px",
@@ -1189,7 +1189,7 @@ export function PaymentsPage() {
               alignItems: "center",
               justifyContent: "space-between",
               gap: 16,
-              background: "linear-gradient(90deg, #f0f9ff 0%, #ffffff 100%)",
+              background: "linear-gradient(90deg, var(--accent-soft) 0%, #ffffff 100%)",
             }}
           >
             <div>
@@ -1251,7 +1251,7 @@ export function PaymentsPage() {
               <div
                 className="card pad"
                 style={{
-                  background: "#f8fafc",
+                  background: "var(--wash)",
                   border: "2px solid var(--ui-green)",
                   borderRadius: 8,
                   padding: "14px 16px",
@@ -1764,7 +1764,7 @@ function CreditNotePreviewModal({
         </div>
         <div
           className="modal-body"
-          style={{ overflowY: "auto", background: "#f1f5f9", padding: 24 }}
+          style={{ overflowY: "auto", background: "var(--wash)", padding: 24 }}
         >
           <PaperDocumentSheet
             data={docData}
@@ -2292,7 +2292,7 @@ function ApplyCreditToInvoiceModal({
             onChange={setAmount}
           />
           {amountError && (
-            <div style={{ color: "var(--danger, #b91c1c)", fontSize: 12.5, marginTop: 4 }}>
+            <div style={{ color: "var(--danger, var(--red))", fontSize: 12.5, marginTop: 4 }}>
               {amountError}
             </div>
           )}
@@ -2419,7 +2419,7 @@ function ImportPaymentsCsvModal({
           style={{
             margin: "8px 0 0",
             paddingLeft: 18,
-            color: "var(--danger, #b91c1c)",
+            color: "var(--danger, var(--red))",
             fontSize: 12.5,
           }}
         >
@@ -2674,7 +2674,7 @@ export function OnlinePaymentsPage() {
                 width: 44,
                 height: 44,
                 borderRadius: 10,
-                background: "#e2e8f0",
+                background: "var(--border)",
                 color: "var(--ui-navy)",
                 display: "grid",
                 placeItems: "center",
@@ -2734,7 +2734,7 @@ export function OnlinePaymentsPage() {
             alignItems: "center",
             justifyContent: "space-between",
             background: "#ffffff",
-            border: "1px solid #cbd5e1",
+            border: "1px solid var(--border-strong)",
             borderRadius: 6,
             padding: "6px 12px",
             marginBottom: 14,
@@ -2774,7 +2774,7 @@ export function OnlinePaymentsPage() {
             onClick={() => setFilterDrawerOpen((v) => !v)}
             style={{
               border: 0,
-              background: filterDrawerOpen ? "#f1f5f9" : "transparent",
+              background: filterDrawerOpen ? "var(--wash)" : "transparent",
               color: "var(--ui-navy)",
               fontWeight: 700,
               fontSize: 13.5,
@@ -3220,7 +3220,7 @@ export function CheckoutLinksPage() {
             {url ? (
               <code
                 style={{
-                  background: "#f1f5f9",
+                  background: "var(--wash)",
                   padding: "3px 8px",
                   borderRadius: 4,
                   fontSize: 12,
@@ -3559,7 +3559,7 @@ function CheckoutLinkModal({
               value={
                 shareUrl || "Save, then use Copy Checkout Link in the list to get this link's URL"
               }
-              style={{ flex: 1, background: "#f8fafc" }}
+              style={{ flex: 1, background: "var(--wash)" }}
             />
             <button
               type="button"

@@ -8,7 +8,7 @@
  *   3. 13-Week Rolling Cash Flow Forecast (SVG combo chart + tabular weekly cash ledger)
  *   4. Quick Capture (natural-language bookkeeping -> editable structured ledger commitment)
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -16,11 +16,9 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardCopy,
-  Cpu,
   Mail,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   Wand2,
@@ -201,13 +199,17 @@ function CashForecastChart({ forecast }: { forecast: CashForecastReport }) {
 }
 
 export function AiHubPage() {
-  usePageTitle("AI Intelligence");
+  usePageTitle("Intelligence");
   const qc = useQueryClient();
   const navigate = useNavigate();
   const toast = useToast();
   const agent = useAgentSession();
 
   const [tab, setTab] = useState<TabId>("brief");
+  // The dashboard links straight to the close checklist with `/ai#close`.
+  useEffect(() => {
+    if (window.location.hash === "#close") setTab("close");
+  }, []);
   const [tier, setTier] = useState<ModelTier>("pro");
   const [focus, setFocus] = useState("");
   const [generatingBrief, setGeneratingBrief] = useState(false);
@@ -469,38 +471,31 @@ export function AiHubPage() {
     <div className="ai-hub">
       <div className="page-head">
         <div>
-          <div className="ai-hub-kicker">
-            <Cpu size={13} /> GOOGLE CLOUD VERTEX AI · {vertex?.fastModel ?? "gemini-helium"} &amp;{" "}
-            {vertex?.proModel ?? "gemini-4-neon"}
-          </div>
-          <h1>AI Financial Intelligence</h1>
-          <p>
-            Continuous month-end close, executive CFO briefing, 13-week cash runway, and
-            natural-language ledger capture.
-          </p>
+          <h1>Intelligence</h1>
+          <p>The close checklist, a written brief, a 13-week cash forecast and quick capture.</p>
         </div>
         <div className="actions">
+          <Link to="/settings/ai" className="btn btn-secondary">
+            Model settings
+          </Link>
           {agent ? (
             <button
               type="button"
               className="btn ai-obsidian-btn"
               onClick={() => agent.setOpen(true)}
             >
-              <Sparkles size={15} /> Open Ledger AI <kbd className="ai-kbd-dark">⌘J</kbd>
+              Ask the ledger <kbd className="ai-kbd-dark">⌘J</kbd>
             </button>
           ) : null}
-          <Link to="/settings/ai" className="btn btn-secondary">
-            AI Settings
-          </Link>
         </div>
       </div>
 
       {vertex && !vertex.configured ? (
         <div className="notice warn mb" role="status">
-          <strong>Google Cloud Vertex AI credentials not detected yet.</strong> Deterministic books
-          health and 13-week cash projections still run live below; mount{" "}
-          <code>/secrets/gcp-sa.json</code> (or configure Vertex AI in Settings → AI) to enable
-          Gemini 4 Helium &amp; Neon analysis.
+          <strong>The model isn&rsquo;t connected yet.</strong> The close checklist and cash
+          forecast below still work. To turn on written briefs and chat, mount{" "}
+          <code>/secrets/gcp-sa.json</code> or add Google Cloud credentials in{" "}
+          <Link to="/settings/ai">Settings</Link>.
         </div>
       ) : null}
 
@@ -586,7 +581,7 @@ export function AiHubPage() {
           className={`tab ${tab === "brief" ? "active" : ""}`}
           onClick={() => setTab("brief")}
         >
-          CFO Brief
+          Brief
         </button>
         <button
           type="button"
@@ -595,7 +590,7 @@ export function AiHubPage() {
           className={`tab ${tab === "close" ? "active" : ""}`}
           onClick={() => setTab("close")}
         >
-          Month-End Close {openExceptions.length > 0 ? `(${openExceptions.length})` : ""}
+          Close {openExceptions.length > 0 ? `(${openExceptions.length})` : ""}
         </button>
         <button
           type="button"
@@ -604,7 +599,7 @@ export function AiHubPage() {
           className={`tab ${tab === "forecast" ? "active" : ""}`}
           onClick={() => setTab("forecast")}
         >
-          13-Week Cash Forecast
+          Cash forecast
         </button>
         <button
           type="button"
@@ -613,7 +608,7 @@ export function AiHubPage() {
           className={`tab ${tab === "capture" ? "active" : ""}`}
           onClick={() => setTab("capture")}
         >
-          Quick Capture
+          Capture
         </button>
       </div>
 
@@ -623,10 +618,10 @@ export function AiHubPage() {
           <section className="card pad">
             <div className="ai-section-bar">
               <div>
-                <h2 className="ai-section-title">Executive CFO Brief</h2>
+                <h2 className="ai-section-title">The brief</h2>
                 <p className="muted" style={{ marginTop: 4 }}>
-                  Grounded strictly in your live P&amp;L, Balance Sheet, AR/AP aging, and 13-week
-                  cash schedule.
+                  Written from your profit and loss, balance sheet, aging and 13-week cash schedule.
+                  Every figure comes from the ledger.
                 </p>
               </div>
               <div className="ai-controls-row">
@@ -646,7 +641,7 @@ export function AiHubPage() {
                   disabled={generatingBrief || vertex?.configured === false}
                 >
                   <RefreshCw size={14} className={generatingBrief ? "spin" : ""} />
-                  {generatingBrief ? "Synthesizing…" : brief ? "Refresh Brief" : "Generate Brief"}
+                  {generatingBrief ? "Writing…" : brief ? "Refresh brief" : "Write the brief"}
                 </button>
               </div>
             </div>
@@ -720,12 +715,11 @@ export function AiHubPage() {
               </div>
             ) : (
               <div className="ai-brief-empty">
-                <Sparkles size={22} />
                 <div>
-                  <strong>No CFO brief generated yet.</strong>
+                  <strong>No brief yet.</strong>
                   <p className="muted">
-                    Click &ldquo;Generate Brief&rdquo; to have Gemini 4 Neon synthesize your current
-                    books into an executive summary with concrete action priorities.
+                    Generate one for a written summary of where the books stand and what to do
+                    first.
                   </p>
                 </div>
               </div>
@@ -740,7 +734,7 @@ export function AiHubPage() {
           <section className="card">
             <div className="card-head">
               <div>
-                <h2>Continuous Close Checklist &amp; Exception Inbox</h2>
+                <h2>Close checklist</h2>
                 <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>
                   Live ledger integrity audit through {close.metrics.today} · Score {close.score}
                   /100
@@ -754,7 +748,7 @@ export function AiHubPage() {
                   disabled={auditingClose || vertex?.configured === false}
                 >
                   <ShieldCheck size={15} />
-                  {auditingClose ? "Auditing…" : "Run AI Close Audit (Neon)"}
+                  {auditingClose ? "Auditing…" : "Run a close audit"}
                 </button>
               </div>
             </div>
@@ -976,7 +970,7 @@ export function AiHubPage() {
           <section className="card pad">
             <div className="ai-section-bar">
               <div>
-                <h2 className="ai-section-title">13-Week Rolling Cash Flow Forecast</h2>
+                <h2 className="ai-section-title">Cash, next 13 weeks</h2>
                 <p className="muted" style={{ marginTop: 4 }}>
                   Built from live cash accounts, open AR invoices, recurring billing, open AP bills,
                   recurring expenses, and trailing 90-day operating spend (
@@ -994,7 +988,7 @@ export function AiHubPage() {
                     )
                   }
                 >
-                  <Sparkles size={14} /> Stress-Test in Copilot
+                  Ask about this forecast
                 </button>
               ) : null}
             </div>
@@ -1078,11 +1072,10 @@ export function AiHubPage() {
       {tab === "capture" ? (
         <div className="ai-panel-stack">
           <section className="card pad">
-            <h2 className="ai-section-title">Quick Ledger Capture</h2>
+            <h2 className="ai-section-title">Quick capture</h2>
             <p className="muted" style={{ marginTop: 4, marginBottom: 14 }}>
-              Type or paste any plain-English bookkeeping note, email snippet, or transaction line.
-              Gemini 4 Helium matches your clients, categories, vendors, and accounts into a
-              structured entry for one-click approval.
+              Type or paste a note, an email snippet or a transaction line. It is matched to your
+              clients, categories, vendors and accounts, and nothing posts until you approve it.
             </p>
 
             <textarea
@@ -1116,7 +1109,7 @@ export function AiHubPage() {
                 onClick={handleParseCapture}
               >
                 <Wand2 size={15} />
-                {parsingCapture ? "Parsing with Gemini 4 Helium…" : "Parse into Ledger Entry"}
+                {parsingCapture ? "Reading…" : "Read into an entry"}
               </button>
               {proposal ? (
                 <button

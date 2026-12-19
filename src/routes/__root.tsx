@@ -10,6 +10,7 @@ import { startErrorTracking } from "../client/lib/error-tracking";
 import { registerServiceWorker } from "../client/lib/pwa";
 import { clearLegacyAuthStorage } from "../client/lib/session";
 import appCss from "../client/styles.css?url";
+import lambertAiCss from "../client/styles/lambert-ai.css?url";
 import lambertThemeCss from "../client/styles/lambert-theme.css?url";
 import { APP_NAME } from "../shared/app-info";
 
@@ -45,6 +46,7 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: lambertThemeCss },
+      { rel: "stylesheet", href: lambertAiCss },
     ],
   }),
   shellComponent: RootDocument,

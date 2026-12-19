@@ -464,7 +464,10 @@ export function FloatingTimer({ popout = false }: { popout?: boolean } = {}) {
         onClick={() => setState((prev) => ({ ...prev, minimized: false }))}
         title="Expand Timer"
       >
-        <Clock size={15} style={{ color: state.running ? "#4ade80" : "#94a3b8" }} />
+        <Clock
+          size={15}
+          style={{ color: state.running ? "var(--green)" : "var(--border-strong)" }}
+        />
         <span style={{ fontVariantNumeric: "tabular-nums" }}>{formatHMS(liveSeconds)}</span>
       </button>
     );
@@ -551,7 +554,7 @@ export function FloatingTimer({ popout = false }: { popout?: boolean } = {}) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "#f8fafc",
+            background: "var(--wash)",
             border: "1px solid var(--border)",
             borderRadius: 8,
             padding: "10px 12px",

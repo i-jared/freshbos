@@ -102,7 +102,7 @@ export function DocumentComments({
                 padding: "10px 12px",
                 borderRadius: 8,
                 marginBottom: 8,
-                background: c.fromClient ? "#f1f5f9" : "#eff6ff",
+                background: c.fromClient ? "var(--wash)" : "var(--accent-soft)",
               }}
             >
               <div style={{ fontSize: 12.5, marginBottom: 4 }}>

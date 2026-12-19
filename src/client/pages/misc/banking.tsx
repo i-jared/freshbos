@@ -412,7 +412,7 @@ export function BankingPage() {
       />
 
       {loadError ? (
-        <div className="card pad" style={{ marginBottom: 16, color: "#b91c1c" }}>
+        <div className="card pad" style={{ marginBottom: 16, color: "var(--red)" }}>
           Couldn't load bank connections.{" "}
           <button
             type="button"
@@ -472,7 +472,7 @@ export function BankingPage() {
         <div className="card pad muted">Loading bank accounts…</div>
       ) : connections.length === 0 && !loadError ? (
         <section className="card pad" style={{ textAlign: "center", padding: "40px 24px" }}>
-          <Landmark size={36} color="#94a3b8" />
+          <Landmark size={36} color="var(--border-strong)" />
           <h2 style={{ margin: "12px 0 6px", fontSize: 18, color: "var(--ui-navy)" }}>
             No bank accounts connected
           </h2>
@@ -784,8 +784,8 @@ function ConnectionCard({
               width: 44,
               height: 44,
               borderRadius: 8,
-              background: "#e2e8f0",
-              color: "#334155",
+              background: "var(--border)",
+              color: "var(--text-muted)",
               display: "grid",
               placeItems: "center",
               fontWeight: 800,
@@ -818,12 +818,12 @@ function ConnectionCard({
               {` · ${transactions.length} transaction${transactions.length === 1 ? "" : "s"}`}
             </div>
             {conn.status === "disconnected" ? (
-              <div style={{ fontSize: 12.5, marginTop: 4, color: "#b91c1c" }}>
+              <div style={{ fontSize: 12.5, marginTop: 4, color: "var(--red)" }}>
                 {conn.connectionError || "The bank needs you to sign in again."} Reconnect to resume
                 syncing.
               </div>
             ) : conn.connectionWarning && conn.status !== "unlinked" ? (
-              <div style={{ fontSize: 12.5, marginTop: 4, color: "#b45309" }}>
+              <div style={{ fontSize: 12.5, marginTop: 4, color: "var(--amber)" }}>
                 {conn.connectionWarning}
               </div>
             ) : null}
@@ -898,7 +898,7 @@ function ConnectionCard({
       {expanded && transactions.length > 0 ? (
         <div style={{ borderTop: "1px solid var(--border)" }}>
           <div style={{ padding: "12px 24px", display: "flex", alignItems: "center", gap: 8 }}>
-            <Search size={15} color="#64748b" />
+            <Search size={15} color="var(--text-faint)" />
             <input
               className="input"
               value={search}
@@ -939,7 +939,7 @@ function ConnectionCard({
                       style={{
                         textAlign: "right",
                         fontVariantNumeric: "tabular-nums",
-                        color: isCharge ? undefined : "#15803d",
+                        color: isCharge ? undefined : "var(--green)",
                       }}
                     >
                       {isCharge ? "" : "+"}
@@ -1441,9 +1441,9 @@ function ErrorNote({ message }: { message: string }) {
   return (
     <div
       style={{
-        color: "#b91c1c",
+        color: "var(--red)",
         fontSize: 13,
-        background: "#fef2f2",
+        background: "var(--red-soft)",
         padding: "8px 12px",
         borderRadius: 6,
       }}
@@ -1792,9 +1792,9 @@ function ImportBankStatementModal({
         {error ? (
           <div
             style={{
-              color: "#b91c1c",
+              color: "var(--red)",
               fontSize: 13,
-              background: "#fef2f2",
+              background: "var(--red-soft)",
               padding: "8px 12px",
               borderRadius: 6,
             }}
@@ -1866,7 +1866,10 @@ function ImportBankStatementModal({
                       <td>{r.merchant || r.description}</td>
                       <td className="muted">{r.categoryName || "—"}</td>
                       <td
-                        style={{ textAlign: "right", color: r.amount < 0 ? "#15803d" : undefined }}
+                        style={{
+                          textAlign: "right",
+                          color: r.amount < 0 ? "var(--green)" : undefined,
+                        }}
                       >
                         {r.amount < 0 ? "+" : "−"}
                         {money(Math.abs(r.amount), r.currencyCode || currencyForImport)}
@@ -2200,7 +2203,7 @@ function ConnectBankModal({
             display: "grid",
             gridTemplateColumns: `repeat(${TABS.length}, 1fr)`,
             gap: 6,
-            background: "#f1f5f9",
+            background: "var(--wash)",
             padding: 5,
             borderRadius: 8,
           }}
@@ -2220,7 +2223,7 @@ function ConnectBankModal({
                 fontWeight: 600,
                 fontSize: 13,
                 background: modeTab === t.id ? "#fff" : "transparent",
-                color: modeTab === t.id ? "var(--ui-navy)" : "#475569",
+                color: modeTab === t.id ? "var(--ui-navy)" : "var(--text-muted)",
                 boxShadow: modeTab === t.id ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
               }}
             >
@@ -2318,7 +2321,7 @@ function ConnectBankModal({
                   : ""}
               </div>
             ) : (
-              <div style={{ fontSize: 13, color: "#b45309" }}>
+              <div style={{ fontSize: 13, color: "var(--amber)" }}>
                 Plaid isn't configured yet. Add your Plaid client ID and secret in{" "}
                 <Link to="/settings/$section" params={{ section: "payments" }} onClick={onClose}>
                   Settings → Online Payments
@@ -2344,9 +2347,9 @@ function ConnectBankModal({
         {error ? (
           <div
             style={{
-              color: "#b91c1c",
+              color: "var(--red)",
               fontSize: 13,
-              background: "#fef2f2",
+              background: "var(--red-soft)",
               padding: "8px 12px",
               borderRadius: 6,
             }}

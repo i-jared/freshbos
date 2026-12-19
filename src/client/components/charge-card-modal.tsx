@@ -413,7 +413,7 @@ export function ChargeCardModal({
             </div>
           ) : null}
           {info.lastFailure ? (
-            <div role="status" style={{ color: "#b42318", marginBottom: 10 }}>
+            <div role="status" style={{ color: "var(--red)", marginBottom: 10 }}>
               The {money(Number(info.lastFailure.amount), currency)} debit from{" "}
               {info.lastFailure.card} failed
               {info.lastFailure.message ? `: ${info.lastFailure.message}` : "."}
@@ -472,7 +472,7 @@ export function ChargeCardModal({
             </p>
           ) : null}
           {needsClient ? (
-            <div role="alert" style={{ color: "#b42318", marginTop: 10 }}>
+            <div role="alert" style={{ color: "var(--red)", marginTop: 10 }}>
               {needsClient}
               {onSendInvoice ? (
                 <div style={{ marginTop: 8 }}>
@@ -501,7 +501,7 @@ export function ChargeCardModal({
             </label>
           ) : null}
           {error ? (
-            <div role="alert" style={{ color: "#b42318", marginTop: 10 }}>
+            <div role="alert" style={{ color: "var(--red)", marginTop: 10 }}>
               {error}
             </div>
           ) : null}

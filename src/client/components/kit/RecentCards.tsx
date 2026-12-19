@@ -22,7 +22,12 @@ function activateOnKey(e: { key: string; preventDefault: () => void }, fn: () =>
   }
 }
 
-const TOP_BAR_COLORS = ["#8fd19e", "#f3b27a", "#6eb5f7", "#c490e4"];
+const TOP_BAR_COLORS = [
+  "var(--green-line)",
+  "var(--amber-line)",
+  "var(--blue-line)",
+  "var(--purple-line)",
+];
 
 export interface RecentCardsSectionProps {
   title?: string;
@@ -145,13 +150,13 @@ export function RecentClientCard({
           </div>
           {email && (
             <div className="ui-client-meta" title={email}>
-              <Mail size={14} style={{ flex: "none", color: "#64748b" }} />
+              <Mail size={14} style={{ flex: "none", color: "var(--text-faint)" }} />
               <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{email}</span>
             </div>
           )}
           {country && (
             <div className="ui-client-meta" title={country}>
-              <MapPin size={14} style={{ flex: "none", color: "#64748b" }} />
+              <MapPin size={14} style={{ flex: "none", color: "var(--text-faint)" }} />
               <span>{country}</span>
             </div>
           )}
@@ -251,26 +256,26 @@ export interface RecentReceiptCardProps {
   onClick?: () => void;
 }
 
-const RECEIPT_COLORS = ["#84cc16", "var(--blue)", "#f59e0b", "#ec4899"];
+const RECEIPT_COLORS = ["var(--green)", "var(--blue)", "var(--amber)", "#ec4899"];
 
 export function CategoryIcon({ category }: { category: string }) {
   const c = (category || "").toLowerCase();
   if (c.includes("suppl") || c.includes("hardw") || c.includes("equip")) {
-    return <Wrench size={14} style={{ color: "#84cc16", flex: "none" }} />;
+    return <Wrench size={14} style={{ color: "var(--green)", flex: "none" }} />;
   }
   if (c.includes("host") || c.includes("softw") || c.includes("internet")) {
     return <Server size={14} style={{ color: "var(--accent)", flex: "none" }} />;
   }
   if (c.includes("bank") || c.includes("fee") || c.includes("finan")) {
-    return <Coins size={14} style={{ color: "#f59e0b", flex: "none" }} />;
+    return <Coins size={14} style={{ color: "var(--amber)", flex: "none" }} />;
   }
   if (c.includes("office") || c.includes("print")) {
     return <Printer size={14} style={{ color: "var(--accent)", flex: "none" }} />;
   }
   if (c.includes("meal") || c.includes("food") || c.includes("uncat")) {
-    return <Utensils size={14} style={{ color: "#ef4444", flex: "none" }} />;
+    return <Utensils size={14} style={{ color: "var(--red-line)", flex: "none" }} />;
   }
-  return <Tag size={14} style={{ color: "#64748b", flex: "none" }} />;
+  return <Tag size={14} style={{ color: "var(--text-faint)", flex: "none" }} />;
 }
 
 export function RecentReceiptCard({
@@ -319,7 +324,9 @@ export function RecentReceiptCard({
             <div className="ui-doc-date">{date}</div>
           </div>
           <div className="ui-doc-amt-row" style={{ paddingBottom: 10 }}>
-            <span>{hasReceipt && <Paperclip size={14} style={{ color: "#64748b" }} />}</span>
+            <span>
+              {hasReceipt && <Paperclip size={14} style={{ color: "var(--text-faint)" }} />}
+            </span>
             <div style={{ textAlign: "right" }}>
               <div>{amountFormatted}</div>
               {taxFormatted && (
@@ -343,7 +350,7 @@ export function RecentReceiptCard({
             <path
               d="M 0,0 L 0,2 L 7.5,10 L 15,2 L 22.5,10 L 30,2 L 37.5,10 L 45,2 L 52.5,10 L 60,2 L 67.5,10 L 75,2 L 82.5,10 L 90,2 L 97.5,10 L 105,2 L 112.5,10 L 120,2 L 127.5,10 L 135,2 L 142.5,10 L 150,2 L 157.5,10 L 165,2 L 172.5,10 L 180,2 L 187.5,10 L 195,2 L 202.5,10 L 210,2 L 210,0"
               fill="none"
-              stroke="#cfd7e3"
+              stroke="var(--border-strong)"
               strokeWidth="1.25"
               vectorEffect="non-scaling-stroke"
             />

@@ -131,7 +131,7 @@ export function MarkAsBillPaymentModal({
           bill.
         </p>
         {problem ? (
-          <p className="muted" style={{ margin: 0, color: "var(--danger, #b91c1c)" }}>
+          <p className="muted" style={{ margin: 0, color: "var(--danger, var(--red))" }}>
             {problem}
           </p>
         ) : (

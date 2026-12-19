@@ -1,25 +1,15 @@
 /**
- * Obsidian AI Copilot Drawer (`⌘J`).
+ * The ledger assistant panel (`⌘J`).
  *
- * Designed in Lambert Institute's inverted obsidian + phosphor-green aesthetic
- * ("paper and ink carry the records; obsidian and phosphor green are reserved for the agent").
- * Streams real-time responses and tool traces from the Cloudflare Agents SDK AccountingAgent,
- * with Fast (Gemini 4 Helium) / Deep (Gemini 4 Neon) tier switching and inline approval cards
- * for sensitive financial mutations.
+ * Obsidian and monospace belong to the assistant (styles/lambert-ai.css); paper and ink carry the
+ * records. The panel docks beside the page on wide screens so the books stay in view while you
+ * talk. It streams replies and tool steps from the Cloudflare Agents SDK AccountingAgent, switches
+ * between Gemini 4 Helium (fast) and Neon (deep), and pauses for approval before anything that
+ * moves money or posts to the ledger.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import {
-  AlertTriangle,
-  ArrowUp,
-  Check,
-  Clock,
-  Cpu,
-  RotateCcw,
-  Sparkles,
-  Square,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Check, Clock, RotateCcw, Square, X } from "lucide-react";
 import { agentToolFinished, agentToolName, useAgentSession } from "../lib/agent";
 
 const TOOL_LABELS: Record<string, [string, string]> = {
@@ -218,33 +208,60 @@ function groupParts(parts: Array<Record<string, unknown>>): TranscriptItem[] {
   return items;
 }
 
-function startersForPath(pathname: string): string[] {
+/** What the ask line invites you to type, by where you are. */
+export function askPlaceholderForPath(pathname: string): string {
+  if (pathname.startsWith("/invoices") || pathname.startsWith("/recurring-templates"))
+    return "Ask about invoices, or find one";
+  if (pathname.startsWith("/estimates")) return "Ask about estimates, or find one";
+  if (pathname.startsWith("/clients")) return "Ask about a client, or find one";
+  if (pathname.startsWith("/payments") || pathname.startsWith("/online-payments"))
+    return "Ask about payments received";
+  if (
+    pathname.startsWith("/expenses") ||
+    pathname.startsWith("/bills") ||
+    pathname.startsWith("/vendors")
+  )
+    return "Ask about spending, or find an expense";
+  if (pathname.startsWith("/banking")) return "Ask about bank activity";
+  if (pathname.startsWith("/projects") || pathname.startsWith("/time-tracking"))
+    return "Ask about projects and unbilled time";
+  if (
+    pathname.startsWith("/reports") ||
+    pathname.startsWith("/accounting") ||
+    pathname.startsWith("/journal-entries") ||
+    pathname.startsWith("/accounts")
+  )
+    return "Ask about the books, or open a report";
+  return "Ask the ledger anything";
+}
+
+/** Questions worth asking from the current page. */
+export function startersForPath(pathname: string): string[] {
   if (pathname.startsWith("/invoices")) {
     return [
       "Which invoices are overdue and by how much?",
-      "Draft a polite collection reminder for our oldest overdue invoice",
-      "Summarize accounts receivable aging by client",
+      "Draft a reminder for our oldest overdue invoice",
+      "Summarize receivables aging by client",
     ];
   }
   if (pathname.startsWith("/expenses") || pathname.startsWith("/banking")) {
     return [
-      "Audit uncategorized expenses and possible duplicates",
-      "What are our top 5 spending categories this year?",
-      "Categorize pending expenses with Gemini now",
+      "Find uncategorized expenses and possible duplicates",
+      "What are our top five spending categories this year?",
+      "Categorize the expenses still waiting for a category",
     ];
   }
   if (pathname.startsWith("/reports") || pathname.startsWith("/accounting")) {
     return [
-      "Run a month-end close readiness check on our books",
-      "Explain our YTD Profit & Loss and margin drivers",
-      "Verify our trial balance and flag any anomalies",
+      "Are the books ready to close this month?",
+      "Explain this year's profit and loss and what drives the margin",
+      "Check the trial balance and flag anything unusual",
     ];
   }
   return [
-    "Give me a live CFO pulse check and 13-week cash outlook",
-    "What needs attention before we close this month's books?",
-    "Which clients drove the most revenue this year?",
-    "Scan for duplicate expenses and overdue receivables",
+    "How are we doing, and what does cash look like for the next 13 weeks?",
+    "What needs my attention before this month closes?",
+    "Which clients brought in the most revenue this year?",
   ];
 }
 
@@ -288,35 +305,36 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
   return (
     <>
       <div className="agent-scrim" aria-hidden="true" onClick={() => session.setOpen(false)} />
-      <aside className="agent-drawer" aria-label="Ledger AI Copilot">
+      <aside className="agent-drawer" aria-label="Ledger assistant">
         <header className="agent-head">
           <div className="agent-title-block">
-            <span className={`agent-dot ${session.connected ? "live" : ""}`} />
-            <div>
-              <div className="agent-title">LEDGER AI</div>
-              <div className="agent-sub">
-                {session.tier === "pro" ? "Gemini 4 Neon · Deep" : "Gemini 4 Helium · Fast"}
-              </div>
+            <span className={`agent-dot ${session.connected ? "live" : ""}`} aria-hidden="true" />
+            <div className="agent-title">Ledger</div>
+            <div className="agent-sub">
+              {session.connected ? "" : "connecting · "}
+              {session.tier === "pro" ? "gemini 4 neon" : "gemini 4 helium"}
             </div>
           </div>
 
           <div className="agent-head-actions">
-            <div className="agent-tier-switch" role="group" aria-label="Model tier">
+            <div className="agent-tier-switch" role="group" aria-label="Model">
               <button
                 type="button"
                 className={session.tier === "fast" ? "active" : ""}
+                aria-pressed={session.tier === "fast"}
                 onClick={() => session.setTier("fast")}
-                title="Gemini 4 Helium — fast responses & quick lookups"
+                title="Gemini 4 Helium: quick answers and lookups"
               >
-                Helium
+                Fast
               </button>
               <button
                 type="button"
                 className={session.tier === "pro" ? "active" : ""}
+                aria-pressed={session.tier === "pro"}
                 onClick={() => session.setTier("pro")}
-                title="Gemini 4 Neon — deep financial reasoning & close audits"
+                title="Gemini 4 Neon: slower, for analysis and close reviews"
               >
-                Neon
+                Deep
               </button>
             </div>
             {session.messages.length > 0 ? (
@@ -335,7 +353,7 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
               className="agent-icon-btn"
               onClick={() => session.setOpen(false)}
               title="Close (Esc)"
-              aria-label="Close Ledger AI"
+              aria-label="Close the ledger assistant"
             >
               <X size={16} />
             </button>
@@ -346,7 +364,7 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
           <div className="agent-followups">
             {session.pendingFollowups.map((f) => (
               <div key={f.id} className="agent-followup-item">
-                <Clock size={13} />
+                <Clock size={13} style={{ marginTop: 3 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="agent-followup-title">{f.title}</div>
                   {f.notes ? <div className="agent-followup-notes">{f.notes}</div> : null}
@@ -367,13 +385,10 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
         <div className="agent-thread" ref={threadRef}>
           {session.messages.length === 0 ? (
             <div className="agent-empty">
-              <div className="agent-empty-kicker">
-                <Cpu size={13} /> VERTEX AI · CLOUDFLARE AGENTS
-              </div>
-              <h3>Ask anything about your books.</h3>
+              <h3>Ask the books a question.</h3>
               <p>
-                Connected directly to your live general ledger, reports, receivables, and bank feed.
-                Sensitive financial postings always pause for your approval.
+                Answers come from your live ledger. Anything that moves money or posts an entry
+                waits for your approval.
               </p>
               <div className="agent-starters">
                 {starters.map((s) => (
@@ -383,7 +398,9 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
                     className="agent-starter"
                     onClick={() => session.ask(s)}
                   >
-                    <Sparkles size={12} />
+                    <span className="ask-prompt" aria-hidden="true">
+                      ›
+                    </span>
                     <span>{s}</span>
                   </button>
                 ))}
@@ -399,7 +416,6 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
                   .join("\n");
                 return (
                   <div key={msg.id} className="agent-msg agent-msg--user">
-                    <div className="agent-msg-role">YOU</div>
                     <div className="agent-msg-body">{text}</div>
                   </div>
                 );
@@ -407,7 +423,6 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
               const items = groupParts(parts);
               return (
                 <div key={msg.id} className="agent-msg agent-msg--assistant">
-                  <div className="agent-msg-role">LEDGER AI</div>
                   <div className="agent-msg-stack">
                     {items.map((item, idx) => {
                       if (item.kind === "text") {
@@ -418,7 +433,7 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
                         return (
                           <div key={item.id} className="agent-approve" role="group">
                             <div className="agent-approve-head">
-                              <AlertTriangle size={14} /> APPROVAL REQUIRED
+                              <AlertTriangle size={13} /> Needs your approval
                             </div>
                             <div className="agent-approve-title">{info.title}</div>
                             <div className="agent-approve-detail">{info.detail}</div>
@@ -472,7 +487,7 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
 
           {session.busy ? (
             <div className="agent-thinking">
-              <span className="agent-cursor" /> Analyzing live ledger…
+              <span className="agent-cursor" /> Reading the ledger
             </div>
           ) : null}
 
@@ -485,29 +500,35 @@ export function AiCopilotDrawer({ pathname }: { pathname: string }) {
         </div>
 
         <form className="agent-composer" onSubmit={submit}>
-          <textarea
-            ref={inputRef}
-            className="agent-input"
-            rows={2}
-            placeholder="Ask about P&L, cash runway, draft an invoice, or check close readiness…"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                submit();
-              }
-            }}
-          />
+          <div className="agent-input-row">
+            <span className="ask-prompt" aria-hidden="true">
+              ›
+            </span>
+            <textarea
+              ref={inputRef}
+              className="agent-input"
+              rows={2}
+              aria-label="Ask the ledger"
+              placeholder="Ask about cash, a client, or have me draft an invoice"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
+            />
+          </div>
           <div className="agent-composer-foot">
-            <span className="agent-hint">⌘J toggle · Enter to send</span>
+            <span className="agent-hint">↵ send · ⌘J close</span>
             {session.busy ? (
               <button type="button" className="agent-send is-stop" onClick={session.stop}>
-                <Square size={12} /> Stop
+                <Square size={11} /> Stop
               </button>
             ) : (
               <button type="submit" className="agent-send" disabled={!draft.trim()}>
-                <ArrowUp size={14} /> Ask
+                Ask
               </button>
             )}
           </div>

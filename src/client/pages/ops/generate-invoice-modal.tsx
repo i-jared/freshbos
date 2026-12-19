@@ -149,7 +149,7 @@ function ClientStep({
                 borderBottom: "1px solid var(--border)",
                 cursor: "pointer",
                 fontSize: 13.5,
-                background: selected === id ? "#eef5ff" : undefined,
+                background: selected === id ? "var(--accent-soft)" : undefined,
               }}
             >
               <input
@@ -759,14 +759,14 @@ function PreviewLines({
     gap: 10,
     fontSize: 12.5,
     padding: "4px 0",
-    borderBottom: "1px solid #e2e8f0",
+    borderBottom: "1px solid var(--border)",
   } as const;
   return (
     <div
       className="gen-preview"
       style={{
         padding: 12,
-        background: "#f8fafc",
+        background: "var(--wash)",
         border: "1px solid var(--border)",
         borderRadius: 6,
         maxHeight: 240,

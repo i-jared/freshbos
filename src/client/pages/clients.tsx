@@ -643,12 +643,12 @@ export function ClientsPage() {
       {tab === "clients" && (
         <>
           {/* 3-Column Clickable KPI Strip with Working Currency Selector */}
-          <div style={{ marginBottom: 22 }}>
-            <div className="summary-links" style={{ paddingBottom: 10 }}>
+          <div className="figure-block">
+            <div className="summary-links">
               <button
                 type="button"
-                className="sl link"
-                style={{ border: 0, background: "transparent" }}
+                className={`sl link${appliedAdv.balanceStatus === "overdue" ? " is-on" : ""}`}
+                aria-pressed={appliedAdv.balanceStatus === "overdue"}
                 onClick={() =>
                   setAppliedAdv((prev) => ({
                     ...prev,
@@ -667,8 +667,8 @@ export function ClientsPage() {
 
               <button
                 type="button"
-                className="sl link"
-                style={{ border: 0, background: "transparent" }}
+                className={`sl link${appliedAdv.balanceStatus === "outstanding" ? " is-on" : ""}`}
+                aria-pressed={appliedAdv.balanceStatus === "outstanding"}
                 onClick={() =>
                   setAppliedAdv((prev) => ({
                     ...prev,
@@ -687,8 +687,8 @@ export function ClientsPage() {
 
               <button
                 type="button"
-                className="sl link"
-                style={{ border: 0, background: "transparent" }}
+                className={`sl link${appliedAdv.balanceStatus === "draft" ? " is-on" : ""}`}
+                aria-pressed={appliedAdv.balanceStatus === "draft"}
                 onClick={() =>
                   setAppliedAdv((prev) => ({
                     ...prev,
@@ -706,33 +706,22 @@ export function ClientsPage() {
               </button>
             </div>
 
-            {/* Currency Selector Pill ("in USD ▾") */}
-            <div
-              style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 6 }}
-            >
-              <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>Totals shown</span>
-              <select
-                aria-label="KPI Totals Currency"
-                value={kpiCurrency}
-                onChange={(e) => setKpiCurrency(e.target.value as CurrencyCode)}
-                style={{
-                  border: "1px solid var(--border-strong)",
-                  borderRadius: 6,
-                  background: "#fff",
-                  color: "var(--accent)",
-                  fontWeight: 700,
-                  fontSize: 12.5,
-                  padding: "3px 8px",
-                  cursor: "pointer",
-                }}
-              >
-                {kpiCurrencies.map((cur) => (
-                  <option key={cur} value={cur}>
-                    in {cur}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {kpiCurrencies.length > 1 ? (
+              <label className="figure-currency">
+                Totals in
+                <select
+                  aria-label="KPI Totals Currency"
+                  value={kpiCurrency}
+                  onChange={(e) => setKpiCurrency(e.target.value as CurrencyCode)}
+                >
+                  {kpiCurrencies.map((cur) => (
+                    <option key={cur} value={cur}>
+                      {cur}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
           </div>
 
           {/* 4 Recently Active Portrait Cards */}
@@ -823,7 +812,7 @@ export function ClientsPage() {
                       gap: 6,
                       background: "var(--accent-soft)",
                       color: "var(--accent)",
-                      border: "1px solid #9ec5fe",
+                      border: "1px solid var(--blue-line)",
                       borderRadius: 999,
                       padding: "3px 10px",
                       fontSize: 12.5,
@@ -1133,7 +1122,7 @@ export function ClientsPage() {
             <div className="modal-body">
               <div
                 style={{
-                  background: "#f8fafc",
+                  background: "var(--wash)",
                   border: "1px solid var(--border)",
                   borderRadius: 6,
                   padding: "12px 16px",
@@ -1186,8 +1175,8 @@ export function ClientsPage() {
                   className="btn"
                   style={{
                     color: "var(--accent)",
-                    borderColor: "#93c5fd",
-                    background: "#eff6ff",
+                    borderColor: "var(--blue-line)",
+                    background: "var(--accent-soft)",
                     fontWeight: 700,
                     textDecoration: "none",
                   }}
@@ -1895,7 +1884,7 @@ export function ClientDetailPage() {
                 style={{
                   border: "1px solid var(--border)",
                   borderRadius: 6,
-                  background: "#f8fafc",
+                  background: "var(--wash)",
                   padding: "12px 16px",
                   display: "flex",
                   flexDirection: "column",
@@ -1932,7 +1921,10 @@ export function ClientDetailPage() {
           {/* Left Card: Client VCard with 6px green top border bar */}
           <div className="ui-portrait-frame" style={{ cursor: "default" }}>
             <div className="ui-portrait-inner" style={{ minHeight: 224 }}>
-              <div className="ui-portrait-topbar" style={{ height: 6, background: "#8fd19e" }} />
+              <div
+                className="ui-portrait-topbar"
+                style={{ height: 6, background: "var(--green-line)" }}
+              />
               <div className="ui-client-card-body" style={{ padding: "18px 18px" }}>
                 <div className="ui-client-card-top" style={{ alignItems: "flex-start" }}>
                   <div
@@ -1940,7 +1932,7 @@ export function ClientDetailPage() {
                     style={{
                       width: 44,
                       height: 44,
-                      borderColor: "#8fd19e",
+                      borderColor: "var(--green-line)",
                       fontSize: 19,
                     }}
                   >
@@ -2047,17 +2039,11 @@ export function ClientDetailPage() {
 
                 <div style={{ textAlign: "right" }}>
                   <span
-                    style={{
-                      fontSize: 22,
-                      fontWeight: 700,
-                      color: outstandingAmount > 0 ? "var(--red)" : "var(--accent)",
-                    }}
+                    className="fig"
+                    style={{ fontSize: 30, lineHeight: 1 }}
                     title={moneyCompact(outstandingAmount, activeCurrency)}
                   >
-                    {money(outstandingAmount, activeCurrency)}{" "}
-                    <span style={{ fontSize: 13, color: "var(--accent)", fontWeight: 600 }}>
-                      ({moneyCompact(outstandingAmount, activeCurrency)})
-                    </span>
+                    {money(outstandingAmount, activeCurrency)}
                   </span>
                 </div>
               </div>
@@ -2066,7 +2052,7 @@ export function ClientDetailPage() {
               <div
                 style={{
                   height: 26,
-                  background: "#edf1f7",
+                  background: "var(--border)",
                   borderRadius: 3,
                   overflow: "hidden",
                   marginBottom: 14,
@@ -2079,14 +2065,14 @@ export function ClientDetailPage() {
                       style={{
                         width: `${(overdueAmount / outstandingAmount) * 100}%`,
                         height: "100%",
-                        background: "#f28b94",
+                        background: "var(--red-line)",
                       }}
                     />
                     <div
                       style={{
                         width: `${((outstandingAmount - overdueAmount) / outstandingAmount) * 100}%`,
                         height: "100%",
-                        background: "#9ec5fe",
+                        background: "var(--blue-line)",
                       }}
                     />
                   </>
@@ -2095,11 +2081,11 @@ export function ClientDetailPage() {
 
               <div style={{ display: "flex", alignItems: "flex-start", gap: 28 }}>
                 {[
-                  { label: "Overdue", amount: overdueAmount, color: "#f28b94" },
+                  { label: "Overdue", amount: overdueAmount, color: "var(--red-line)" },
                   {
                     label: "Not yet due",
                     amount: outstandingAmount - overdueAmount,
-                    color: "#9ec5fe",
+                    color: "var(--blue-line)",
                   },
                 ].map((seg) => (
                   <div
@@ -2144,7 +2130,7 @@ export function ClientDetailPage() {
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}
               >
                 <Feather size={16} style={{ color: "var(--text-muted)", marginBottom: 2 }} />
-                <strong style={{ fontSize: 18, color: "var(--ui-navy)" }}>
+                <strong className="fig" style={{ fontSize: 24, color: "var(--ui-navy)" }}>
                   {moneyWhole(draftAmount, activeCurrency)}
                 </strong>
                 <span style={{ fontSize: 12, color: "var(--text-muted)" }}>in draft</span>
@@ -2156,12 +2142,12 @@ export function ClientDetailPage() {
                   flexDirection: "column",
                   alignItems: "center",
                   gap: 3,
-                  borderLeft: "1px solid #eef2f6",
-                  borderRight: "1px solid #eef2f6",
+                  borderLeft: "1px solid var(--border)",
+                  borderRight: "1px solid var(--border)",
                 }}
               >
                 <Clock size={16} style={{ color: "var(--text-muted)", marginBottom: 2 }} />
-                <strong style={{ fontSize: 18, color: "var(--ui-navy)" }}>
+                <strong className="fig" style={{ fontSize: 24, color: "var(--ui-navy)" }}>
                   {formatDuration(unbilledTimeSeconds)}
                 </strong>
                 <span style={{ fontSize: 12, color: "var(--text-muted)" }}>unbilled time</span>
@@ -2171,7 +2157,7 @@ export function ClientDetailPage() {
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}
               >
                 <PieChart size={16} style={{ color: "var(--text-muted)", marginBottom: 2 }} />
-                <strong style={{ fontSize: 18, color: "var(--ui-navy)" }}>
+                <strong className="fig" style={{ fontSize: 24, color: "var(--ui-navy)" }}>
                   {moneyWhole(unbilledExpensesAmount, activeCurrency)}
                 </strong>
                 <span style={{ fontSize: 12, color: "var(--text-muted)" }}>unbilled expenses</span>
@@ -2971,11 +2957,11 @@ function ImportClientsModal({
 
           <div
             style={{
-              border: "2px dashed #94a3b8",
+              border: "2px dashed var(--border-strong)",
               borderRadius: 8,
               padding: "18px 16px",
               textAlign: "center",
-              background: "#f8fafc",
+              background: "var(--wash)",
             }}
           >
             <div style={{ fontWeight: 600, color: "var(--ui-navy)", marginBottom: 6 }}>
@@ -3012,7 +2998,7 @@ function ImportClientsModal({
               style={{
                 margin: "8px 0 0",
                 paddingLeft: 18,
-                color: "var(--danger, #b91c1c)",
+                color: "var(--danger, var(--red))",
                 fontSize: 12.5,
               }}
             >
@@ -3197,7 +3183,7 @@ function ClientStatementModal({ client, onClose }: { client: ClientRow; onClose:
 
         <div
           className="modal-body"
-          style={{ overflowY: "auto", background: "#f1f5f9", padding: 24 }}
+          style={{ overflowY: "auto", background: "var(--wash)", padding: 24 }}
         >
           <div style={{ display: "flex", gap: 12, alignItems: "end", marginBottom: 14 }}>
             <div className="field">
@@ -3220,7 +3206,7 @@ function ClientStatementModal({ client, onClose }: { client: ClientRow; onClose:
             </div>
           </div>
           {statementQuery.isError ? (
-            <div className="form-error" role="alert" style={{ color: "#b42318" }}>
+            <div className="form-error" role="alert" style={{ color: "var(--red)" }}>
               {errorMessage(statementQuery.error)}
             </div>
           ) : statement ? (
@@ -3486,7 +3472,7 @@ function NewCreditModal({
               </div>
             </div>
             {error && (
-              <div style={{ color: "var(--danger, #b91c1c)", fontSize: 12.5, marginTop: 8 }}>
+              <div style={{ color: "var(--danger, var(--red))", fontSize: 12.5, marginTop: 8 }}>
                 {error}
               </div>
             )}

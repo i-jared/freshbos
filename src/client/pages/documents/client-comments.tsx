@@ -107,7 +107,7 @@ export function ClientComments({
                 padding: "10px 12px",
                 borderRadius: 8,
                 marginBottom: 8,
-                background: c.fromClient ? "#f1f5f9" : "#eff6ff",
+                background: c.fromClient ? "var(--wash)" : "var(--accent-soft)",
               }}
             >
               <div style={{ fontSize: 12.5, marginBottom: 4 }}>
@@ -132,12 +132,12 @@ export function ClientComments({
         style={{ width: "100%", resize: "vertical" }}
       />
       {tooLong ? (
-        <div role="alert" style={{ color: "#b91c1c", fontSize: 13, marginTop: 6 }}>
+        <div role="alert" style={{ color: "var(--red)", fontSize: 13, marginTop: 6 }}>
           {t("commentTooLong", { max: MAX_COMMENT_LENGTH })}
         </div>
       ) : null}
       {error ? (
-        <div role="alert" style={{ color: "#b91c1c", fontSize: 13, marginTop: 6 }}>
+        <div role="alert" style={{ color: "var(--red)", fontSize: 13, marginTop: 6 }}>
           {error}
         </div>
       ) : null}

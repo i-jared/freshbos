@@ -5,7 +5,7 @@ import { APP_NAME } from "../../shared/app-info";
 
 const SECTION_TITLES: Record<string, string> = {
   "": "Dashboard",
-  ai: "AI Intelligence",
+  ai: "Intelligence",
   login: "Sign in",
   "reset-password": "Reset password",
   clients: "Clients",

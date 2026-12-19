@@ -9,23 +9,14 @@ import {
   PieChart,
   Plus,
   RefreshCw,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import type { CashForecastReport, CloseReadinessReport } from "../../server/ai/intelligence";
-import { useAgentSession } from "../lib/agent";
 import { apiGet, useExpenses, useResourceList } from "../lib/api";
 import { useCanRead } from "../lib/can";
 import type { ExpenseRow, GenericRow, InvoiceRow, PaymentRow } from "../lib/api";
 import { Dropdown, Loading } from "../components/ui";
-import {
-  defaultCurrency,
-  defaultLocale,
-  formatDate,
-  formatDuration,
-  money,
-  moneyCompact,
-} from "../lib/format";
+import { defaultCurrency, defaultLocale, formatDate, formatDuration, money } from "../lib/format";
 import { useBusinessProfile, useToday } from "../lib/business";
 import { fromMinor, toMinor } from "../../shared/business";
 import { fiscalYearOf, fiscalYearRange } from "../../shared/fiscal-year";
@@ -48,6 +39,8 @@ import {
 } from "./reporting/bank-connections";
 import type { BankConnectionRow } from "./reporting/bank-connections";
 import { GettingStartedCard } from "./reporting/getting-started";
+import { AttentionList, CashOutlook, HomeBrief } from "./reporting/home-brief";
+import { useSession } from "../lib/session";
 import { useProfitLossYear, useRevenueStreams } from "./reporting/dashboard-data";
 import type { DashboardProfitLoss } from "./reporting/dashboard-data";
 import { AGING_RANGES } from "../lib/invoice-search";
@@ -76,18 +69,34 @@ const EMPTY_PL: DashboardProfitLoss = {
 type CurrencyCode = string;
 
 // Same ranges as the invoices list's ?aging= filter, so each bucket links to its invoices.
-const AGING_BUCKET_DEFS = AGING_RANGES.map((range) => ({ ...range, color: "#df868c" }));
+const AGING_BUCKET_DEFS = AGING_RANGES.map((range) => ({ ...range, color: "var(--red-line)" }));
 
-const SPENDING_COLORS = [
-  "var(--blue)",
-  "var(--green)",
-  "#f59e0b",
-  "#ec4899",
-  "#8b5cf6",
-  "#14b8a6",
-  "#ef4444",
-  "#64748b",
-];
+/**
+ * Ranked shares of a total (revenue by client, spending by category). Every row is labelled, so the
+ * bars share one ink tone: colour would only repeat what the names already say.
+ */
+function BarList({
+  rows,
+  currency,
+}: {
+  rows: Array<{ name: string; amount: number; pct: number }>;
+  currency: string;
+}) {
+  return (
+    <ul className="bar-list">
+      {rows.map((row) => (
+        <li key={row.name}>
+          <span className="bar-list-name">{row.name}</span>
+          <span className="bar-list-track" aria-hidden="true">
+            <span className="bar-list-fill" style={{ width: `${Math.max(1, row.pct)}%` }} />
+          </span>
+          <span className="bar-list-pct">{row.pct.toFixed(1)}%</span>
+          <span className="bar-list-amount">{money(row.amount, currency)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function moneyWhole(value: number, currency: string): string {
   return moneyWholeIn(value, currency, defaultLocale());
@@ -133,7 +142,7 @@ export function DashboardPage() {
   // Members without the Banking module (managers) can't open Bank Connections: no card for them.
   const canSeeBanking = useCanRead()("/api/resources/bankConnections");
   const canSeeAi = useCanRead()("/api/ai/close-readiness");
-  const agent = useAgentSession();
+  const firstName = useSession().state?.user?.firstName ?? "";
   const closeQuery = useQuery({
     queryKey: ["ai", "close-readiness", baseCurrency],
     queryFn: () =>
@@ -192,124 +201,52 @@ export function DashboardPage() {
   };
 
   return (
-    <div style={{ maxWidth: 940 }}>
-      {/* Dashboard page header */}
-      <div
-        className="page-head"
-        style={{
-          marginBottom: 24,
-          paddingBottom: 14,
-          borderBottom: "1px solid var(--border)",
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: 30, fontWeight: 700, color: "var(--ui-navy)", margin: 0 }}>
-            Dashboard
-          </h1>
-        </div>
-        <div className="actions" style={{ gap: 18 }}>
-          <button
-            type="button"
-            onClick={() => setEditMode((v) => !v)}
-            style={{
-              border: 0,
-              background: "transparent",
-              color: "var(--ui-navy)",
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: "pointer",
-              padding: "6px 8px",
-            }}
-          >
-            {editMode ? "Done Editing" : "Edit Dashboard"}
-          </button>
-
-          <Dropdown
-            label={
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  color: "#fff",
-                  fontWeight: 700,
-                }}
-              >
-                Create New...
-              </span>
-            }
-          >
-            <Link to="/invoices/new">
-              <FileText size={15} /> Invoice
-            </Link>
-            <Link to="/recurring-templates/new">
-              <RefreshCw size={15} /> Recurring Template
-            </Link>
-            <Link to="/estimates/new">
-              <FileText size={15} /> Estimate
-            </Link>
-            <Link to="/expenses/new">
-              <PieChart size={15} /> Expense
-            </Link>
-            <Link to="/clients/new">
-              <Plus size={15} /> Client
-            </Link>
-            <Link to="/projects/new">
-              <TrendingUp size={15} /> Project
-            </Link>
-            <Link to="/time-tracking">
-              <Clock size={15} /> Time Entry
-            </Link>
-            <Link to="/bills/new">
-              <FileText size={15} /> Bill
-            </Link>
-            <Link to="/vendors/new">
-              <Landmark size={15} /> Vendor
-            </Link>
-          </Dropdown>
-        </div>
-      </div>
-
-      {/* Style override so the Create New... dropdown button uses the brand green */}
-      <style>{`
-        .page-head .actions .dropdown > .btn {
-          background: var(--ui-green);
-          border-color: var(--ui-green);
-          color: #ffffff;
-          font-weight: 700;
-          padding: 9px 18px;
-          font-size: 15px;
+    <div className="home">
+      <HomeBrief
+        close={canSeeAi ? closeQuery.data : undefined}
+        firstName={firstName}
+        actions={
+          <>
+            <button type="button" className="btn ghost sm" onClick={() => setEditMode((v) => !v)}>
+              {editMode ? "Done" : "Customize"}
+            </button>
+            <Dropdown label="New">
+              <Link to="/invoices/new">
+                <FileText size={15} /> Invoice
+              </Link>
+              <Link to="/recurring-templates/new">
+                <RefreshCw size={15} /> Recurring Template
+              </Link>
+              <Link to="/estimates/new">
+                <FileText size={15} /> Estimate
+              </Link>
+              <Link to="/expenses/new">
+                <PieChart size={15} /> Expense
+              </Link>
+              <Link to="/clients/new">
+                <Plus size={15} /> Client
+              </Link>
+              <Link to="/projects/new">
+                <TrendingUp size={15} /> Project
+              </Link>
+              <Link to="/time-tracking">
+                <Clock size={15} /> Time Entry
+              </Link>
+              <Link to="/bills/new">
+                <FileText size={15} /> Bill
+              </Link>
+              <Link to="/vendors/new">
+                <Landmark size={15} /> Vendor
+              </Link>
+            </Dropdown>
+          </>
         }
-        .page-head .actions .dropdown > .btn:hover {
-          background: var(--ui-green-hover);
-          border-color: var(--ui-green-hover);
-        }
-        .page-head .actions .dropdown > .btn svg {
-          color: #ffffff;
-        }
-      `}</style>
+      />
 
-      {/* Edit Dashboard customization bar */}
       {editMode && (
-        <div
-          className="card pad mb"
-          style={{
-            background: "var(--parchment)",
-            borderColor: "var(--rule-strong)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <div>
-            <strong style={{ color: "var(--ui-navy)" }}>Customize Dashboard Widgets</strong>
-            <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 2 }}>
-              Toggle widgets or switch Profit and Loss between Accrual and Cash-Based views.
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="home-customize">
+          <p>Choose which figures appear below. This is remembered on this browser.</p>
+          <div className="home-customize-toggles">
             {[
               { id: "outstanding", label: "Outstanding Invoices" },
               { id: "bank", label: "Bank Connections" },
@@ -324,9 +261,9 @@ export function DashboardPage() {
                   key={w.id}
                   type="button"
                   className={`btn sm ${visible ? "primary" : ""}`}
+                  aria-pressed={visible}
                   onClick={() => toggleWidget(w.id)}
                 >
-                  {visible ? "✓ " : "+ "}
                   {w.label}
                 </button>
               );
@@ -335,58 +272,14 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Single-column stack of dashboard cards */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-        {canSeeAi && closeQuery.data ? (
-          <section className="ai-dash-pulse" aria-label="AI Financial Pulse">
-            <div className="ai-dash-pulse-left">
-              <div className="ai-dash-pulse-kicker">
-                <span className="topbar-ai-dot" /> LEDGER INTELLIGENCE · GEMINI 4
-              </div>
-              <div className="ai-dash-pulse-metrics">
-                <div>
-                  <span className="ai-dash-pulse-lbl">Close Readiness</span>
-                  <strong>
-                    {closeQuery.data.score}/100{" "}
-                    <span className="ai-dash-pulse-grade">{closeQuery.data.grade}</span>
-                  </strong>
-                </div>
-                <div>
-                  <span className="ai-dash-pulse-lbl">Open Exceptions</span>
-                  <strong>
-                    {closeQuery.data.checks.filter((c) => c.severity !== "pass").length}
-                  </strong>
-                </div>
-                {forecastQuery.data ? (
-                  <div>
-                    <span className="ai-dash-pulse-lbl">13-Week Cash Outlook</span>
-                    <strong>{money(forecastQuery.data.endingCash13w, baseCurrency)}</strong>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-            <div className="ai-dash-pulse-actions">
-              <Link to="/ai" className="btn sm ai-pulse-link">
-                Open AI Hub
-              </Link>
-              {agent ? (
-                <button
-                  type="button"
-                  className="btn sm ai-pulse-ask"
-                  onClick={() =>
-                    agent.ask(
-                      "Give me a crisp executive pulse check on our live books, cash outlook, and top close exceptions.",
-                      { openDrawer: true, tier: "fast" },
-                    )
-                  }
-                >
-                  <Sparkles size={13} /> Ask Ledger AI
-                </button>
-              ) : null}
-            </div>
-          </section>
-        ) : null}
+      {canSeeAi && closeQuery.data ? (
+        <div className="home-grid">
+          <AttentionList close={closeQuery.data} />
+          {forecastQuery.data ? <CashOutlook forecast={forecastQuery.data} /> : null}
+        </div>
+      ) : null}
 
+      <div className="home-widgets">
         {isEmptyBusiness && (
           <GettingStartedCard
             state={{
@@ -517,9 +410,7 @@ function OutstandingInvoicesCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ui-navy)" }}>
-            Outstanding Invoices
-          </h2>
+          <h2 className="dash-title">Outstanding Invoices</h2>
           <label
             style={{
               display: "inline-flex",
@@ -596,18 +487,18 @@ function OutstandingInvoicesCard({
                   <div
                     style={{
                       height: 24,
-                      background: "#edf1f7",
+                      background: "var(--border)",
                       borderRadius: 2,
                       display: "flex",
                       overflow: "hidden",
-                      border: "1px solid #dce3ec",
+                      border: "1px solid var(--border)",
                     }}
                   >
                     {stats.overdue > 0 && (
                       <div
                         style={{
                           width: `${Math.max(4, overduePct)}%`,
-                          background: "#df868c",
+                          background: "var(--red-line)",
                           height: "100%",
                           transition: "width 0.25s ease",
                         }}
@@ -618,7 +509,7 @@ function OutstandingInvoicesCard({
                       <div
                         style={{
                           width: `${Math.max(2, currentOutstandingPct)}%`,
-                          background: "#efe187",
+                          background: "var(--amber-line)",
                           height: "100%",
                           transition: "width 0.25s ease",
                         }}
@@ -633,8 +524,9 @@ function OutstandingInvoicesCard({
                   <Link
                     to="/invoices"
                     search={{ bucket: "outstanding", currency }}
+                    className="fig"
                     style={{
-                      fontSize: 22,
+                      fontSize: 30,
                       fontWeight: 700,
                       color: "var(--accent)",
                       display: "block",
@@ -677,7 +569,7 @@ function OutstandingInvoicesCard({
                       width: 11,
                       height: 11,
                       borderRadius: 3,
-                      background: "#df868c",
+                      background: "var(--red-line)",
                       display: "inline-block",
                     }}
                   />
@@ -703,7 +595,7 @@ function OutstandingInvoicesCard({
                       width: 11,
                       height: 11,
                       borderRadius: 3,
-                      background: "#efe187",
+                      background: "var(--amber-line)",
                       display: "inline-block",
                     }}
                   />
@@ -740,7 +632,7 @@ function OutstandingInvoicesCard({
                 style={{
                   marginTop: 4,
                   paddingTop: 6,
-                  borderTop: "1px dashed #e2e8f0",
+                  borderTop: "1px dashed var(--border)",
                   textAlign: "right",
                 }}
               >
@@ -781,9 +673,7 @@ function BankConnectionsCard({
           marginBottom: 10,
         }}
       >
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ui-navy)" }}>
-          Bank Connections
-        </h2>
+        <h2 className="dash-title">Bank Connections</h2>
         <Link
           to="/banking"
           style={{
@@ -950,9 +840,7 @@ function ProfitAndLossCard({
             position: "relative",
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ui-navy)" }}>
-            Profit and Loss
-          </h2>
+          <h2 className="dash-title">Profit and Loss</h2>
 
           <button
             type="button"
@@ -1089,10 +977,16 @@ function ProfitAndLossCard({
                         y1={y}
                         x2={svgW - padR}
                         y2={y}
-                        stroke={g.val === 0 ? "#cbd5e1" : "#eef2f6"}
+                        stroke={g.val === 0 ? "var(--border-strong)" : "var(--border)"}
                         strokeWidth={g.val === 0 ? 1.3 : 1}
                       />
-                      <text x={padL - 10} y={y + 4} textAnchor="end" fontSize="11" fill="#64748b">
+                      <text
+                        x={padL - 10}
+                        y={y + 4}
+                        textAnchor="end"
+                        fontSize="11"
+                        fill="var(--text-faint)"
+                      >
                         {g.label}
                       </text>
                     </g>
@@ -1121,7 +1015,7 @@ function ProfitAndLossCard({
                         y={padT}
                         width={colW}
                         height={plotH}
-                        fill={hoveredMonth === idx ? "rgba(0, 117, 221, 0.05)" : "transparent"}
+                        fill={hoveredMonth === idx ? "rgb(20 19 17 / 0.04)" : "transparent"}
                       />
 
                       {/* Green Income Bar */}
@@ -1132,7 +1026,7 @@ function ProfitAndLossCard({
                           width={barW}
                           height={Math.max(2, incH)}
                           fill="var(--green-soft)"
-                          stroke="#99cc66"
+                          stroke="var(--green-line)"
                           strokeWidth="1"
                           rx="1"
                         />
@@ -1146,23 +1040,35 @@ function ProfitAndLossCard({
                           width={barW}
                           height={Math.max(2, expH)}
                           fill="var(--red-soft)"
-                          stroke="#df868c"
+                          stroke="var(--red-line)"
                           strokeWidth="1"
                           rx="1"
                         />
                       )}
 
                       {/* Month Label */}
-                      <text x={cx} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#64748b">
+                      <text
+                        x={cx}
+                        y={svgH - 8}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fill="var(--text-faint)"
+                      >
                         {m.label}
                       </text>
                     </g>
                   );
                 })}
 
-                {/* Blue Net Profit Line */}
+                {/* Net profit line */}
                 {linePoints.length > 1 && (
-                  <polyline fill="none" stroke="#2563eb" strokeWidth="2.5" points={polylineStr} />
+                  <polyline
+                    fill="none"
+                    stroke="var(--ink)"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    points={polylineStr}
+                  />
                 )}
 
                 {/* Circular Data Points on Net Profit Line */}
@@ -1171,10 +1077,10 @@ function ProfitAndLossCard({
                     key={p.m.label}
                     cx={p.cx}
                     cy={p.cy}
-                    r={hoveredMonth === p.idx ? 6.5 : 5}
-                    fill="#ffffff"
-                    stroke="#2563eb"
-                    strokeWidth="2.5"
+                    r={hoveredMonth === p.idx ? 5.5 : 4}
+                    fill="var(--sheet)"
+                    stroke="var(--ink)"
+                    strokeWidth="2"
                     onMouseEnter={() => setHoveredMonth(p.idx)}
                     onMouseLeave={() => setHoveredMonth(null)}
                     style={{ cursor: "pointer" }}
@@ -1201,10 +1107,10 @@ function ProfitAndLossCard({
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>
                     {plData.months[hoveredMonth].label} {year}
                   </div>
-                  <div style={{ color: "#bbf7d0" }}>
+                  <div style={{ color: "var(--green-line)" }}>
                     Income: {money(plData.months[hoveredMonth].income, currency)}
                   </div>
-                  <div style={{ color: "#fecdd3" }}>
+                  <div style={{ color: "var(--red-soft)" }}>
                     Expenses: {money(plData.months[hoveredMonth].expenses, currency)}
                   </div>
                   <div
@@ -1224,7 +1130,7 @@ function ProfitAndLossCard({
             {/* Right (30%): Headline Total Profit + Income / Less Expenses Breakdown */}
             <div
               style={{
-                borderLeft: "1px solid #e2e8f0",
+                borderLeft: "1px solid var(--border)",
                 paddingLeft: 22,
                 display: "flex",
                 flexDirection: "column",
@@ -1233,8 +1139,9 @@ function ProfitAndLossCard({
             >
               <div style={{ textAlign: "right" }}>
                 <div
+                  className="fig"
                   style={{
-                    fontSize: 24,
+                    fontSize: 32,
                     fontWeight: 700,
                     color: "var(--accent)",
                     lineHeight: 1.15,
@@ -1263,7 +1170,12 @@ function ProfitAndLossCard({
                   </strong>
                 </div>
                 <div
-                  style={{ height: 8, background: "#edf1f7", borderRadius: 4, overflow: "hidden" }}
+                  style={{
+                    height: 8,
+                    background: "var(--border)",
+                    borderRadius: 4,
+                    overflow: "hidden",
+                  }}
                 >
                   <div
                     style={{
@@ -1291,7 +1203,12 @@ function ProfitAndLossCard({
                   </strong>
                 </div>
                 <div
-                  style={{ height: 8, background: "#edf1f7", borderRadius: 4, overflow: "hidden" }}
+                  style={{
+                    height: 8,
+                    background: "var(--border)",
+                    borderRadius: 4,
+                    overflow: "hidden",
+                  }}
                 >
                   <div
                     style={{
@@ -1309,7 +1226,9 @@ function ProfitAndLossCard({
                 </div>
               </div>
 
-              <div style={{ paddingTop: 6, borderTop: "1px solid #e2e8f0", textAlign: "right" }}>
+              <div
+                style={{ paddingTop: 6, borderTop: "1px solid var(--border)", textAlign: "right" }}
+              >
                 <a
                   href="/reports/profit-loss?method=cash"
                   style={{ fontSize: 12.5, color: "var(--accent)", fontWeight: 600 }}
@@ -1380,9 +1299,7 @@ function RevenueStreamsCard({ currency, year }: { currency: CurrencyCode; year: 
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ui-navy)" }}>
-            Revenue Streams
-          </h2>
+          <h2 className="dash-title">Revenue Streams</h2>
           <span style={{ fontSize: 13, color: "var(--text-muted)" }}>
             for {yearRange(year, fiscalStart)} ({currency})
           </span>
@@ -1409,37 +1326,7 @@ function RevenueStreamsCard({ currency, year }: { currency: CurrencyCode; year: 
             No billed revenue streams recorded for {year} in {currency}.
           </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {streams.list.map((s, idx) => (
-              <div key={s.name}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontSize: 13.5,
-                    marginBottom: 4,
-                  }}
-                >
-                  <span style={{ fontWeight: 600, color: "var(--ui-navy)" }}>{s.name}</span>
-                  <span style={{ color: "var(--text-muted)" }}>
-                    <strong style={{ color: "var(--ui-navy)" }}>{money(s.amount, currency)}</strong>{" "}
-                    ({s.pct.toFixed(1)}%)
-                  </span>
-                </div>
-                <div
-                  style={{ height: 8, background: "#edf1f7", borderRadius: 4, overflow: "hidden" }}
-                >
-                  <div
-                    style={{
-                      width: `${Math.max(3, s.pct)}%`,
-                      height: "100%",
-                      background: SPENDING_COLORS[idx % SPENDING_COLORS.length],
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          <BarList rows={streams.list} currency={currency} />
         )}
       </div>
     </section>
@@ -1507,18 +1394,14 @@ function SpendingCard({
     const total = fromMinor(totalMinor);
 
     const list = Array.from(byCat.entries())
-      .map(([name, amountMinor], idx) => ({
+      .map(([name, amountMinor]) => ({
         name,
         amount: fromMinor(amountMinor),
         pct: totalMinor > 0 ? (amountMinor / totalMinor) * 100 : 0,
-        color: SPENDING_COLORS[idx % SPENDING_COLORS.length],
       }))
       .sort((a, b) => b.amount - a.amount);
 
-    const topCategories = list.slice(0, 6).map((item, idx) => ({
-      ...item,
-      color: SPENDING_COLORS[idx % SPENDING_COLORS.length],
-    }));
+    const topCategories = list.slice(0, 6);
 
     return {
       total,
@@ -1526,11 +1409,6 @@ function SpendingCard({
       count: rows.length,
     };
   }, [expenses, categoryNameById, currency, period, fiscalStart]);
-
-  // SVG Donut segments
-  const radius = 58;
-  const circumference = 2 * Math.PI * radius;
-  let cumulativePct = 0;
 
   return (
     <section aria-label="Spending">
@@ -1545,9 +1423,7 @@ function SpendingCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12, position: "relative" }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ui-navy)" }}>
-            Spending
-          </h2>
+          <h2 className="dash-title">Spending</h2>
           <button
             type="button"
             onClick={() => setPickerOpen((v) => !v)}
@@ -1665,115 +1541,16 @@ function SpendingCard({
             </div>
           </div>
         ) : (
-          <div className="dash-split dash-split--spending">
-            {/* SVG Donut Chart */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-              <svg
-                width="156"
-                height="156"
-                viewBox="0 0 156 156"
-                aria-label="Spending by category donut chart"
-              >
-                <circle cx="78" cy="78" r={radius} fill="none" stroke="#edf1f7" strokeWidth="22" />
-                {breakdown.categories.map((cat) => {
-                  const dash = (cat.pct / 100) * circumference;
-                  const offset = -((cumulativePct / 100) * circumference);
-                  cumulativePct += cat.pct;
-                  return (
-                    <circle
-                      key={cat.name}
-                      cx="78"
-                      cy="78"
-                      r={radius}
-                      fill="none"
-                      stroke={cat.color}
-                      strokeWidth="22"
-                      strokeDasharray={`${dash} ${circumference - dash}`}
-                      strokeDashoffset={offset}
-                      transform="rotate(-90 78 78)"
-                    >
-                      <title>{`${cat.name}: ${money(cat.amount, currency)} (${cat.pct.toFixed(1)}%)`}</title>
-                    </circle>
-                  );
-                })}
-                <text
-                  x="78"
-                  y="74"
-                  textAnchor="middle"
-                  fontSize="14"
-                  fontWeight="700"
-                  fill="var(--ui-navy)"
-                >
-                  {moneyCompact(breakdown.total, currency)}
-                </text>
-                <text x="78" y="92" textAnchor="middle" fontSize="11" fill="#64748b">
-                  Total Spent
-                </text>
-              </svg>
-            </div>
-
-            {/* Color-Coded Category List */}
-            <div>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
-                  marginBottom: 12,
-                  paddingBottom: 8,
-                  borderBottom: "1px solid #e2e8f0",
-                }}
-              >
-                <div>
-                  <span style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>
-                    Top Expense Categories ({currency})
-                  </span>
-                  <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 2 }}>
-                    Amounts paid, including sales tax
-                  </div>
-                </div>
-                <strong style={{ fontSize: 16, color: "var(--ui-navy)" }}>
-                  {money(breakdown.total, currency)}
-                </strong>
+          <>
+            <div className="bar-list-head">
+              <div>
+                <span>Top expense categories ({currency})</span>
+                <small>Amounts paid, including sales tax</small>
               </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {breakdown.categories.map((cat) => (
-                  <div
-                    key={cat.name}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      fontSize: 13.5,
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                      <span
-                        style={{
-                          width: 11,
-                          height: 11,
-                          borderRadius: 3,
-                          background: cat.color,
-                          display: "inline-block",
-                          flexShrink: 0,
-                        }}
-                      />
-                      <span style={{ color: "var(--text)" }}>{cat.name}</span>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                        {cat.pct.toFixed(1)}%
-                      </span>
-                      <strong style={{ color: "var(--ui-navy)", minWidth: 90, textAlign: "right" }}>
-                        {money(cat.amount, currency)}
-                      </strong>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <strong className="fig">{money(breakdown.total, currency)}</strong>
             </div>
-          </div>
+            <BarList rows={breakdown.categories} currency={currency} />
+          </>
         )}
       </div>
     </section>
@@ -1833,9 +1610,7 @@ function UnbilledTimeCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--ui-navy)" }}>
-            Unbilled Time
-          </h2>
+          <h2 className="dash-title">Unbilled Time</h2>
           <select
             aria-label="Unbilled Time Date Range"
             value={period}
@@ -1893,7 +1668,8 @@ function UnbilledTimeCard({
                   Unbilled Hours
                 </div>
                 <div
-                  style={{ fontSize: 26, fontWeight: 700, color: "var(--ui-navy)", marginTop: 2 }}
+                  className="fig"
+                  style={{ fontSize: 30, fontWeight: 700, color: "var(--ui-navy)", marginTop: 2 }}
                 >
                   {formatDuration(unbilledStats.seconds)}
                 </div>
@@ -1904,7 +1680,7 @@ function UnbilledTimeCard({
 
               <div
                 style={{
-                  borderLeft: "1px solid #e2e8f0",
+                  borderLeft: "1px solid var(--border)",
                   paddingLeft: 24,
                 }}
               >
@@ -1912,7 +1688,8 @@ function UnbilledTimeCard({
                   Unbilled Billable Amount
                 </div>
                 <div
-                  style={{ fontSize: 26, fontWeight: 700, color: "var(--accent)", marginTop: 2 }}
+                  className="fig"
+                  style={{ fontSize: 30, fontWeight: 700, color: "var(--accent)", marginTop: 2 }}
                 >
                   {money(unbilledStats.billableAmount, currency)}
                 </div>

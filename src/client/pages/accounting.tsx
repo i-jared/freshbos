@@ -321,14 +321,9 @@ export function AccountingPage() {
         </div>
         <div className="actions">
           <div className="dropdown" style={{ position: "relative" }}>
-            <button
-              type="button"
-              className="btn"
-              style={{ fontWeight: 700, fontSize: 15, padding: "8px 18px" }}
-              onClick={() => setInviteOpen((v) => !v)}
-            >
+            <button type="button" className="btn" onClick={() => setInviteOpen((v) => !v)}>
               <span>Invite</span>
-              <ChevronDown size={16} />
+              <ChevronDown size={15} />
             </button>
             {inviteOpen && (
               <div className="menu" onClick={() => setInviteOpen(false)}>
@@ -569,8 +564,8 @@ export function AccountingPage() {
                   <Star
                     size={16}
                     style={{
-                      color: isStarred ? "#f59e0b" : "#94a3b8",
-                      fill: isStarred ? "#f59e0b" : "transparent",
+                      color: isStarred ? "var(--amber)" : "var(--border-strong)",
+                      fill: isStarred ? "var(--amber)" : "transparent",
                     }}
                   />
                 </button>
@@ -1127,12 +1122,12 @@ export function JournalEntriesPage() {
         }}
       >
         <svg width="72" height="72" viewBox="0 0 72 72" fill="none" style={{ flex: "none" }}>
-          <circle cx="36" cy="38" r="26" fill="#FBBF24" />
+          <circle cx="36" cy="38" r="26" fill="var(--amber)" />
           <path
             d="M22 33c2-9 10-14 20-12 7 1 13 7 13 15 0 6-3 11-7 14v5h-6v-3h-8v3h-6v-5c-5-3-7-9-6-17z"
             stroke="var(--text)"
             strokeWidth="2.2"
-            fill="#FBBF24"
+            fill="var(--amber)"
           />
           <path
             d="M31 38l4 4 8-9"
@@ -1434,8 +1429,12 @@ export function JournalEntriesPage() {
               style={{
                 marginTop: 16,
                 padding: "14px 18px",
-                background: isBalanced ? "#ecfdf5" : isEmptyEntry ? "#f8fafc" : "#fef2f2",
-                border: `1px solid ${isBalanced ? "#34d399" : isEmptyEntry ? "#cbd5e1" : "#fca5a5"}`,
+                background: isBalanced
+                  ? "var(--green-soft)"
+                  : isEmptyEntry
+                    ? "var(--wash)"
+                    : "var(--red-soft)",
+                border: `1px solid ${isBalanced ? "var(--green)" : isEmptyEntry ? "var(--border-strong)" : "var(--red-line)"}`,
                 borderRadius: 6,
                 display: "flex",
                 alignItems: "center",
@@ -1461,7 +1460,11 @@ export function JournalEntriesPage() {
               <div
                 style={{
                   fontWeight: 700,
-                  color: isBalanced ? "#047857" : isEmptyEntry ? "#475569" : "#b91c1c",
+                  color: isBalanced
+                    ? "var(--green)"
+                    : isEmptyEntry
+                      ? "var(--text-muted)"
+                      : "var(--red)",
                   fontSize: 14,
                 }}
               >

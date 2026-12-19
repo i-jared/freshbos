@@ -6,32 +6,20 @@ import { formatPageTitle, titleForPath } from "../lib/page-title";
 import { Link, Outlet, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  BarChart3,
   Bell,
   BookOpen,
   CheckCheck,
   ChevronRight,
-  Clock,
-  CreditCard,
-  FileText,
-  FolderKanban,
   HelpCircle,
   Keyboard,
-  LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
-  Receipt,
-  Search,
   Settings,
-  Sparkles,
   Timer,
   User,
-  Users,
-  Wallet,
   X,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { APP_NAME, FEEDBACK_URL, REPO_URL } from "../../shared/app-info";
 import { APP_COMMIT, APP_VERSION } from "../../shared/version";
 import { UpdateBanner } from "./UpdateBanner";
@@ -39,12 +27,11 @@ import { useToast } from "./toast";
 import { FloatingTimer, openFloatingTimer } from "./kit/FloatingTimer";
 import { LogoMark } from "./Logo";
 import { AiCommandPalette } from "./AiCommandPalette";
-import { AiCopilotDrawer } from "./AiCopilotDrawer";
+import { AiCopilotDrawer, askPlaceholderForPath } from "./AiCopilotDrawer";
 import { NoAccessScreen } from "./route-status";
 import { AgentProvider, useAgentSession } from "../lib/agent";
-import { ApiError, apiGet, apiSend, errorMessage, useExpenses, useResourceList } from "../lib/api";
+import { ApiError, apiGet, apiSend, errorMessage } from "../lib/api";
 import { useBusinessProfile } from "../lib/business";
-import { money as formatMoney } from "../lib/format";
 import { timezoneOptions } from "../lib/locale-options";
 import { MIN_PASSWORD_LENGTH, passwordProblem, useSession } from "../lib/session";
 import type { SessionHandle, SessionPermissions, SessionUser } from "../lib/session";
@@ -58,23 +45,22 @@ type NavEntry = {
   label: string;
   to: string;
   moduleKey?: string;
-  icon?: LucideIcon;
-  hasChevron?: boolean;
+  /** Starts a new group: a little air above this entry. */
+  gapBefore?: boolean;
   /** Sub-paths that have their own sidebar entry, so this one isn't highlighted there. */
   notActiveUnder?: string[];
   children?: NavLeaf[];
 };
 
 const PRIMARY_NAV: NavEntry[] = [
-  { label: "Dashboard", to: "/", moduleKey: "dashboard", icon: LayoutDashboard },
-  { label: "AI Intelligence", to: "/ai", moduleKey: "reports", icon: Sparkles },
-  { label: "Clients", to: "/clients", moduleKey: "clients", icon: Users },
-  { label: "Estimates", to: "/estimates", moduleKey: "estimates", icon: FileText },
+  { label: "Dashboard", to: "/", moduleKey: "dashboard" },
+  { label: "Intelligence", to: "/ai", moduleKey: "reports" },
+  { label: "Clients", to: "/clients", moduleKey: "clients", gapBefore: true },
+  { label: "Estimates", to: "/estimates", moduleKey: "estimates" },
   {
     label: "Invoices",
     to: "/invoices",
     moduleKey: "invoices",
-    icon: Receipt,
     children: [
       { label: "Recurring Templates", to: "/recurring-templates", moduleKey: "invoices" },
       { label: "Retainers", to: "/retainers", moduleKey: "invoices" },
@@ -84,7 +70,6 @@ const PRIMARY_NAV: NavEntry[] = [
     label: "Payments",
     to: "/payments",
     moduleKey: "payments",
-    icon: CreditCard,
     children: [
       { label: "Online Payments", to: "/online-payments", moduleKey: "payments" },
       { label: "Checkout Links", to: "/checkout-links", moduleKey: "payments" },
@@ -94,7 +79,7 @@ const PRIMARY_NAV: NavEntry[] = [
     label: "Expenses",
     to: "/expenses",
     moduleKey: "expenses",
-    icon: Wallet,
+    gapBefore: true,
     children: [
       { label: "Recurring Expenses", to: "/recurring-expenses", moduleKey: "expenses" },
       { label: "Mileage", to: "/mileage", moduleKey: "expenses" },
@@ -103,13 +88,13 @@ const PRIMARY_NAV: NavEntry[] = [
       { label: "Uploads", to: "/uploads", moduleKey: "expenses" },
     ],
   },
-  { label: "Projects", to: "/projects", moduleKey: "projects", icon: FolderKanban },
-  { label: "Time Tracking", to: "/time-tracking", moduleKey: "timeTracking", icon: Clock },
+  { label: "Projects", to: "/projects", moduleKey: "projects" },
+  { label: "Time Tracking", to: "/time-tracking", moduleKey: "timeTracking" },
   {
     label: "Accounting",
     to: "/accounting",
     moduleKey: "accounting",
-    icon: BookOpen,
+    gapBefore: true,
     children: [
       { label: "Journal Entries", to: "/journal-entries", moduleKey: "accounting" },
       { label: "Chart of Accounts", to: "/accounts", moduleKey: "accounting" },
@@ -117,7 +102,7 @@ const PRIMARY_NAV: NavEntry[] = [
       { label: "Bank Reconciliation", to: "/banking/reconcile", moduleKey: "banking" },
     ],
   },
-  { label: "Reports", to: "/reports", moduleKey: "reports", icon: BarChart3 },
+  { label: "Reports", to: "/reports", moduleKey: "reports" },
 ];
 
 const UTILITY_NAV: NavEntry[] = [
@@ -129,11 +114,10 @@ const UTILITY_NAV: NavEntry[] = [
     label: "Settings",
     to: "/settings",
     moduleKey: "settings",
-    hasChevron: true,
     notActiveUnder: ["/settings/mcp"],
   },
   // Every member manages their own AI connections and tokens, so this has no module.
-  { label: "AI Assistants", to: "/settings/mcp", icon: Sparkles },
+  { label: "AI Assistants", to: "/settings/mcp" },
 ];
 
 const SHORTCUTS_LIST: Array<{
@@ -143,7 +127,7 @@ const SHORTCUTS_LIST: Array<{
   moduleKey: string;
 }> = [
   { keys: ["g", "d"], label: "Go to Dashboard", to: "/", moduleKey: "dashboard" },
-  { keys: ["g", "l"], label: "Go to AI Intelligence", to: "/ai", moduleKey: "reports" },
+  { keys: ["g", "l"], label: "Go to Intelligence", to: "/ai", moduleKey: "reports" },
   { keys: ["g", "c"], label: "Go to Clients", to: "/clients", moduleKey: "clients" },
   { keys: ["g", "e"], label: "Go to Estimates", to: "/estimates", moduleKey: "estimates" },
   { keys: ["g", "i"], label: "Go to Invoices", to: "/invoices", moduleKey: "invoices" },
@@ -214,7 +198,7 @@ function AuthGate({ pathname }: { pathname: string }) {
   if (session.isLoading) {
     return (
       <div className="auth-page" aria-busy="true">
-        <LogoMark size={40} />
+        <LogoMark size={52} />
         <p className="muted">Loading…</p>
       </div>
     );
@@ -276,7 +260,7 @@ function AuthenticatedShell({ session, user }: { session: SessionHandle; user: S
   if (profile.isLoading) {
     return (
       <div className="auth-page" aria-busy="true">
-        <LogoMark size={40} />
+        <LogoMark size={52} />
         <p className="muted">Loading…</p>
       </div>
     );
@@ -418,7 +402,7 @@ function AuthenticatedAppInner({
   };
 
   return (
-    <div className={`app-shell ${navOpen ? "nav-open" : ""}`}>
+    <div className={`app-shell ${navOpen ? "nav-open" : ""} ${agent?.open ? "agent-open" : ""}`}>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
@@ -435,7 +419,9 @@ function AuthenticatedAppInner({
           onOpenCommand={() => setCommandOpen(true)}
           onToggleAgent={() => agent?.toggleOpen()}
           agentOpen={Boolean(agent?.open)}
+          agentConnected={Boolean(agent?.connected)}
           agentPendingCount={agent?.pendingFollowups.length ?? 0}
+          pathname={currentPath}
           onOpenShortcuts={() => setShortcutsModalOpen(true)}
           onOpenAccountProfile={() => setAccountProfileModalOpen(true)}
           onLogout={handleLogout}
@@ -451,6 +437,7 @@ function AuthenticatedAppInner({
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
         permissions={permissions}
+        pathname={currentPath}
       />
 
       {canUse(permissions, "timeTracking") ? <FloatingTimer /> : null}
@@ -551,8 +538,6 @@ function Sidebar({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const profile = useBusinessProfile();
   const businessName = session.state?.business?.name || profile.name || APP_NAME;
-  const roleLabel = permissions.roleLabel || session.state?.user?.role || "";
-
   const visiblePrimaryNav = PRIMARY_NAV.filter((entry) => canUse(permissions, entry.moduleKey)).map(
     (entry) => ({
       ...entry,
@@ -563,11 +548,12 @@ function Sidebar({
 
   const businessHeader = (
     <>
-      <span className="biz-avatar">{(businessName.trim()[0] || "?").toUpperCase()}</span>
-      <div style={{ textAlign: "left", minWidth: 0 }}>
-        <div className="biz-name">{businessName}</div>
-        {roleLabel ? <div className="biz-role">{roleLabel}</div> : null}
-      </div>
+      <span className="seal" aria-hidden="true" />
+      <span className="lockup-divider" aria-hidden="true" />
+      <span className="lockup-text">
+        <span className="biz-name">{businessName}</span>
+        <span className="biz-role">Ledger</span>
+      </span>
     </>
   );
 
@@ -578,14 +564,12 @@ function Sidebar({
           to="/settings/$section"
           params={{ section: "business" }}
           className="biz-switcher"
-          style={{ width: "calc(100% - 24px)" }}
           title="Business settings"
         >
           {businessHeader}
-          <ChevronRight size={16} style={{ marginLeft: "auto", opacity: 0.85, flexShrink: 0 }} />
         </Link>
       ) : (
-        <div className="biz-switcher" style={{ width: "calc(100% - 24px)", cursor: "default" }}>
+        <div className="biz-switcher" style={{ cursor: "default" }}>
           {businessHeader}
         </div>
       )}
@@ -606,14 +590,14 @@ function Sidebar({
           rel="noopener noreferrer"
           className="sidebar-feedback"
         >
-          <MessageSquare size={14} /> Feedback
+          Feedback
         </a>
-        <span className="sidebar-brand" aria-label={`${APP_NAME} ${APP_VERSION}`}>
-          <LogoMark size={22} />
-          <span>{APP_NAME}</span>
-          <span className="sidebar-version" title={`Build ${APP_COMMIT}`}>
-            v{APP_VERSION}
-          </span>
+        <span
+          className="sidebar-brand"
+          aria-label={`${APP_NAME} ${APP_VERSION}`}
+          title={`Build ${APP_COMMIT}`}
+        >
+          {APP_NAME} {APP_VERSION}
         </span>
       </div>
     </aside>
@@ -909,18 +893,16 @@ function NavGroup({
 
   const hasChildren = Boolean(entry.children && entry.children.length > 0);
   const isExpanded = hasChildren && (selfActive || childActive || manualOpen);
-  const Icon = entry.icon;
 
   return (
     <div className={`nav-group ${isExpanded ? "group-open" : ""}`}>
+      {entry.gapBefore ? <div className="nav-gap" aria-hidden="true" /> : null}
       <div style={{ position: "relative" }}>
         <Link
           to={entry.to}
           className={`nav-item ${isUtility ? "nav-item--utility" : ""} ${selfActive || childActive ? "active" : ""}`}
         >
-          {Icon ? <Icon size={18} /> : null}
           <span>{entry.label}</span>
-          {!hasChildren && entry.hasChevron ? <ChevronRight className="chev" size={15} /> : null}
         </Link>
         {hasChildren ? (
           <button
@@ -997,16 +979,6 @@ function toNotification(raw: Record<string, unknown>, idx: number): Notification
   };
 }
 
-function amountOf(row: Record<string, unknown>): { value: unknown; currency: string | undefined } {
-  const amt = row.amount;
-  if (amt && typeof amt === "object") {
-    const a = amt as { amount?: unknown; code?: unknown };
-    return { value: a.amount, currency: typeof a.code === "string" ? a.code : undefined };
-  }
-  const code = row.currencyCode ?? row.currency_code;
-  return { value: amt, currency: typeof code === "string" && code ? code : undefined };
-}
-
 function TopBar({
   navOpen,
   onToggleNav,
@@ -1015,7 +987,9 @@ function TopBar({
   onOpenCommand,
   onToggleAgent,
   agentOpen,
+  agentConnected,
   agentPendingCount,
+  pathname,
   onOpenShortcuts,
   onOpenAccountProfile,
   onLogout,
@@ -1027,32 +1001,18 @@ function TopBar({
   onOpenCommand: () => void;
   onToggleAgent: () => void;
   agentOpen: boolean;
+  agentConnected: boolean;
   agentPendingCount: number;
+  pathname: string;
   onOpenShortcuts: () => void;
   onOpenAccountProfile: () => void;
   onLogout: () => Promise<void>;
 }) {
-  const [open, setOpen] = useState<"search" | "notifications" | "help" | "account" | null>(null);
-  const [search, setSearch] = useState("");
+  const [open, setOpen] = useState<"notifications" | "help" | "account" | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const toast = useToast();
   const queryClient = useQueryClient();
-
-  // Search data is only fetched while the search box is open, and only for modules the user can see.
-  const searching = open === "search";
-  const clientsQuery = useResourceList<Record<string, unknown>>("clients", undefined, {
-    enabled: searching && canUse(permissions, "clients"),
-  });
-  const invoicesQuery = useResourceList<Record<string, unknown>>("invoices", undefined, {
-    enabled: searching && canUse(permissions, "invoices"),
-  });
-  const estimatesQuery = useResourceList<Record<string, unknown>>("estimates", undefined, {
-    enabled: searching && canUse(permissions, "estimates"),
-  });
-  const expensesQuery = useExpenses(undefined, {
-    enabled: searching && canUse(permissions, "expenses"),
-  });
 
   const notificationsQuery = useQuery({
     queryKey: ["notifications"],
@@ -1094,47 +1054,6 @@ function TopBar({
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
-  const searchResults = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return null;
-    const match = (...parts: unknown[]) =>
-      parts
-        .map((p) => (typeof p === "string" || typeof p === "number" ? String(p) : ""))
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
-
-    const clients = (clientsQuery.data ?? [])
-      .filter((c) => match(c.organization, c.fname, c.lname, c.firstName, c.lastName, c.email))
-      .slice(0, 4);
-    const invoices = (invoicesQuery.data ?? [])
-      .filter((inv) =>
-        match(inv.invoice_number, inv.invoiceNumber, inv.current_organization, inv.description),
-      )
-      .slice(0, 4);
-    const estimates = (estimatesQuery.data ?? [])
-      .filter((est) =>
-        match(est.estimate_number, est.estimateNumber, est.current_organization, est.description),
-      )
-      .slice(0, 3);
-    const expenses = (expensesQuery.data ?? [])
-      .filter((exp) => match(exp.vendor, exp.category_name, exp.notes))
-      .slice(0, 4);
-    return { clients, invoices, estimates, expenses };
-  }, [search, clientsQuery.data, invoicesQuery.data, estimatesQuery.data, expensesQuery.data]);
-
-  const searchLoading =
-    clientsQuery.isLoading ||
-    invoicesQuery.isLoading ||
-    estimatesQuery.isLoading ||
-    expensesQuery.isLoading;
-
-  const go = (to: string) => {
-    setOpen(null);
-    setSearch("");
-    navigate({ to });
-  };
-
   return (
     <header className="topbar" ref={ref}>
       <button
@@ -1147,191 +1066,40 @@ function TopBar({
       >
         {navOpen ? <X size={18} /> : <Menu size={18} />}
       </button>
-      {searching && (
-        <div className="search-wrap" style={{ maxWidth: 460, position: "relative" }}>
-          <Search />
-          <input
-            className="input"
-            autoFocus
-            aria-label="Search"
-            placeholder="Search clients, invoices, estimates, expenses…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setOpen(null);
-            }}
-          />
-          {searchResults ? (
-            <div className="global-search-pop" style={{ left: 0, right: "auto", width: 460 }}>
-              {searchResults.clients.length === 0 &&
-              searchResults.invoices.length === 0 &&
-              searchResults.estimates.length === 0 &&
-              searchResults.expenses.length === 0 ? (
-                <div
-                  style={{
-                    padding: 18,
-                    textAlign: "center",
-                    color: "var(--text-muted)",
-                    fontSize: 13,
-                  }}
-                >
-                  {searchLoading ? "Searching…" : `No matching records for “${search}”`}
-                </div>
-              ) : (
-                <div className="global-search-results">
-                  {searchResults.clients.length > 0 ? (
-                    <div>
-                      <div className="global-search-group-lbl">Clients</div>
-                      {searchResults.clients.map((c) => {
-                        const id = String(c.sourceId ?? c.id ?? "");
-                        const name =
-                          String(c.organization || "").trim() ||
-                          [c.fname ?? c.firstName, c.lname ?? c.lastName]
-                            .filter(Boolean)
-                            .join(" ") ||
-                          "Client";
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            className="global-search-item"
-                            onClick={() => go(`/clients/${encodeURIComponent(id)}`)}
-                          >
-                            <span>{name}</span>
-                            <span className="muted" style={{ fontSize: 12 }}>
-                              {String(c.email ?? "")}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
 
-                  {searchResults.invoices.length > 0 ? (
-                    <div>
-                      <div className="global-search-group-lbl">Invoices</div>
-                      {searchResults.invoices.map((inv) => {
-                        const id = String(inv.sourceId ?? inv.id ?? "");
-                        const { value, currency } = amountOf(inv);
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            className="global-search-item"
-                            onClick={() => go(`/invoices/${encodeURIComponent(id)}`)}
-                          >
-                            <span>
-                              #{String(inv.invoice_number ?? inv.invoiceNumber ?? id)}
-                              {inv.current_organization
-                                ? ` — ${String(inv.current_organization)}`
-                                : ""}
-                            </span>
-                            <span style={{ fontWeight: 600 }}>
-                              {formatMoney(value as number | string, currency)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-
-                  {searchResults.estimates.length > 0 ? (
-                    <div>
-                      <div className="global-search-group-lbl">Estimates</div>
-                      {searchResults.estimates.map((est) => {
-                        const id = String(est.sourceId ?? est.id ?? "");
-                        const { value, currency } = amountOf(est);
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            className="global-search-item"
-                            onClick={() => go(`/estimates/${encodeURIComponent(id)}`)}
-                          >
-                            <span>
-                              #{String(est.estimate_number ?? est.estimateNumber ?? id)}
-                              {est.current_organization
-                                ? ` — ${String(est.current_organization)}`
-                                : ""}
-                            </span>
-                            <span style={{ fontWeight: 600 }}>
-                              {formatMoney(value as number | string, currency)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-
-                  {searchResults.expenses.length > 0 ? (
-                    <div>
-                      <div className="global-search-group-lbl">Expenses</div>
-                      {searchResults.expenses.map((exp) => {
-                        const id = String(exp.sourceId ?? exp.source_id ?? "");
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            className="global-search-item"
-                            onClick={() => go(`/expenses/${encodeURIComponent(id)}`)}
-                          >
-                            <span>
-                              {exp.vendor || "Expense"} — {exp.category_name || "Uncategorized"}
-                            </span>
-                            <span style={{ fontWeight: 600 }}>
-                              {formatMoney(
-                                exp.amount,
-                                exp.currencyCode || exp.currency_code || undefined,
-                              )}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          ) : null}
-        </div>
-      )}
+      {/* The ask line: one place to question the books, find a record or jump to a page. */}
+      <button
+        type="button"
+        className="ask-line"
+        aria-label="Ask the ledger or search (Command K)"
+        aria-keyshortcuts="Meta+K Control+K"
+        onClick={onOpenCommand}
+      >
+        <span className="ask-prompt" aria-hidden="true">
+          ›
+        </span>
+        <span className="ask-cursor" aria-hidden="true" />
+        <span className="ask-text">{askPlaceholderForPath(pathname)}</span>
+        <kbd className="ask-kbd">⌘K</kbd>
+      </button>
 
       <div className="spacer" />
 
       <button
         type="button"
-        className="topbar-cmd-btn"
-        title="Command Palette & Search (⌘K)"
-        onClick={onOpenCommand}
-      >
-        <Search size={14} />
-        <span>Search or ask…</span>
-        <kbd className="kbd">⌘K</kbd>
-      </button>
-
-      <button
-        type="button"
-        className={`topbar-ai-btn ${agentOpen ? "is-open" : ""}`}
-        title="Toggle Ledger AI Copilot (⌘J)"
+        className={`copilot-btn ${agentOpen ? "is-open" : ""}`}
+        title={agentOpen ? "Close the ledger assistant (⌘J)" : "Open the ledger assistant (⌘J)"}
+        aria-pressed={agentOpen}
+        aria-keyshortcuts="Meta+J Control+J"
         onClick={onToggleAgent}
       >
-        <span className="topbar-ai-dot" />
-        <Sparkles size={14} />
-        <span>Ledger AI</span>
+        <span className={`copilot-dot ${agentConnected ? "live" : ""}`} aria-hidden="true" />
+        <span>Ledger</span>
         {agentPendingCount > 0 ? (
-          <span className="topbar-ai-count">{agentPendingCount}</span>
+          <span className="copilot-count" aria-label={`${agentPendingCount} follow-ups`}>
+            {agentPendingCount}
+          </span>
         ) : null}
-        <kbd className="ai-kbd-dark">⌘J</kbd>
-      </button>
-
-      <button
-        type="button"
-        className="icon-btn"
-        title="Quick Search"
-        aria-label="Search"
-        onClick={() => setOpen(searching ? null : "search")}
-      >
-        <Search size={18} />
       </button>
 
       <div className="dropdown">
@@ -1342,7 +1110,7 @@ function TopBar({
           aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
           onClick={() => setOpen(open === "notifications" ? null : "notifications")}
         >
-          <Bell size={19} />
+          <Bell size={18} />
           {unreadCount > 0 ? (
             <span className="notif-badge">{unreadCount > 9 ? "9+" : unreadCount}</span>
           ) : null}
@@ -1398,7 +1166,7 @@ function TopBar({
           aria-label="Help"
           onClick={() => setOpen(open === "help" ? null : "help")}
         >
-          <HelpCircle size={19} />
+          <HelpCircle size={18} />
         </button>
         {open === "help" && (
           <div className="menu" style={{ width: 235 }} onClick={() => setOpen(null)}>

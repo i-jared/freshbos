@@ -1,30 +1,16 @@
 /**
- * Global AI Command Palette (`⌘K` / `Ctrl+K`).
+ * The ask line, opened (`⌘K` / `Ctrl+K`).
  *
- * Unifies instant navigation, quick ledger creation, live record search, and direct
- * Gemini 4 Ledger AI prompts in one keyboard-first palette.
+ * One input for everything: put a question to the ledger assistant, find a client, invoice,
+ * estimate or expense, jump to a page or report, or start a new record. With nothing typed it
+ * offers questions that suit the page you are on.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  FileText,
-  Landmark,
-  LayoutDashboard,
-  Plus,
-  Receipt,
-  Search,
-  Sparkles,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { useAgentSession } from "../lib/agent";
+import { startersForPath } from "./AiCopilotDrawer";
 import { useExpenses, useResourceList } from "../lib/api";
-import type { ClientRow, InvoiceRow } from "../lib/api";
+import type { ClientRow, EstimateRow, InvoiceRow } from "../lib/api";
 import { money } from "../lib/format";
 import type { SessionPermissions } from "../lib/session";
 
@@ -33,19 +19,22 @@ type CommandItem = {
   group: string;
   label: string;
   sub?: string;
-  icon: LucideIcon;
   moduleKey?: string;
   run: () => void;
 };
+
+const ASK_GROUP = "Ask the ledger";
 
 export function AiCommandPalette({
   open,
   onClose,
   permissions,
+  pathname,
 }: {
   open: boolean;
   onClose: () => void;
   permissions: SessionPermissions;
+  pathname: string;
 }) {
   const navigate = useNavigate();
   const agent = useAgentSession();
@@ -60,6 +49,9 @@ export function AiCommandPalette({
   });
   const invoices = useResourceList<InvoiceRow>("invoices", undefined, {
     enabled: open && can("invoices"),
+  });
+  const estimates = useResourceList<EstimateRow>("estimates", undefined, {
+    enabled: open && can("estimates"),
   });
   const expenses = useExpenses(undefined, { enabled: open && can("expenses") });
 
@@ -81,30 +73,42 @@ export function AiCommandPalette({
     const ql = q.toLowerCase();
     const list: CommandItem[] = [];
 
-    // AI direct ask / quick capture always first when typing a query
-    if (q.length >= 2 && agent) {
-      list.push({
-        id: "ask-helium",
-        group: "Ledger AI",
-        label: `Ask Ledger AI (Helium): "${q}"`,
-        sub: "Fast answer grounded in your live books",
-        icon: Sparkles,
-        run: () => {
-          onClose();
-          agent.ask(q, { openDrawer: true, tier: "fast" });
-        },
-      });
-      list.push({
-        id: "ask-neon",
-        group: "Ledger AI",
-        label: `Deep Analysis (Gemini 4 Neon): "${q}"`,
-        sub: "Multi-step CFO & CPA reasoning",
-        icon: Sparkles,
-        run: () => {
-          onClose();
-          agent.ask(q, { openDrawer: true, tier: "pro" });
-        },
-      });
+    // Questions come first: your own once you type, otherwise ones that suit this page.
+    if (agent) {
+      if (q.length >= 2) {
+        list.push({
+          id: "ask-fast",
+          group: ASK_GROUP,
+          label: q,
+          sub: "Quick answer from your live books",
+          run: () => {
+            onClose();
+            agent.ask(q, { openDrawer: true, tier: "fast" });
+          },
+        });
+        list.push({
+          id: "ask-deep",
+          group: ASK_GROUP,
+          label: q,
+          sub: "Deeper analysis, takes a little longer",
+          run: () => {
+            onClose();
+            agent.ask(q, { openDrawer: true, tier: "pro" });
+          },
+        });
+      } else {
+        for (const starter of startersForPath(pathname)) {
+          list.push({
+            id: `ask-${starter}`,
+            group: ASK_GROUP,
+            label: starter,
+            run: () => {
+              onClose();
+              agent.ask(starter, { openDrawer: true });
+            },
+          });
+        }
+      }
     }
 
     const staticNav: Array<{
@@ -113,80 +117,70 @@ export function AiCommandPalette({
       label: string;
       sub?: string;
       to: string;
-      icon: LucideIcon;
       moduleKey?: string;
     }> = [
       {
         id: "nav-ai",
-        group: "Intelligence",
-        label: "AI Intelligence Hub",
-        sub: "CFO Brief, Month-End Close, 13-Week Cash Forecast, Quick Capture",
+        group: "Go to",
+        label: "Intelligence",
+        sub: "Brief, month-end close, cash forecast, quick capture",
         to: "/ai",
-        icon: Sparkles,
         moduleKey: "reports",
       },
       {
         id: "nav-dash",
-        group: "Navigate",
+        group: "Go to",
         label: "Dashboard",
         to: "/",
-        icon: LayoutDashboard,
         moduleKey: "dashboard",
       },
       {
         id: "nav-inv",
-        group: "Navigate",
+        group: "Go to",
         label: "Invoices",
         to: "/invoices",
-        icon: Receipt,
         moduleKey: "invoices",
       },
       {
         id: "nav-exp",
-        group: "Navigate",
+        group: "Go to",
         label: "Expenses",
         to: "/expenses",
-        icon: Wallet,
         moduleKey: "expenses",
       },
       {
         id: "nav-cli",
-        group: "Navigate",
+        group: "Go to",
         label: "Clients",
         to: "/clients",
-        icon: Users,
         moduleKey: "clients",
       },
       {
         id: "nav-acc",
-        group: "Navigate",
-        label: "Accounting & Close",
+        group: "Go to",
+        label: "Accounting",
         to: "/accounting",
-        icon: BookOpen,
         moduleKey: "accounting",
       },
       {
         id: "nav-bank",
-        group: "Navigate",
+        group: "Go to",
         label: "Bank Reconciliation",
         to: "/banking/reconcile",
-        icon: Landmark,
         moduleKey: "banking",
       },
       {
         id: "nav-rep",
-        group: "Navigate",
-        label: "Financial Reports",
+        group: "Go to",
+        label: "Reports",
         to: "/reports",
-        icon: BarChart3,
         moduleKey: "reports",
       },
       {
         id: "rep-pl",
         group: "Reports",
-        label: "Profit and Loss Statement",
+        label: "Profit and Loss",
         to: "/reports/profit-loss",
-        icon: BarChart3,
         moduleKey: "reports",
       },
       {
@@ -194,15 +188,13 @@ export function AiCommandPalette({
         group: "Reports",
         label: "Balance Sheet",
         to: "/reports/balance-sheet",
-        icon: BarChart3,
         moduleKey: "reports",
       },
       {
         id: "rep-cf",
         group: "Reports",
-        label: "Cash Flow Statement",
+        label: "Cash Flow",
         to: "/reports/cash-flow",
-        icon: BarChart3,
         moduleKey: "reports",
       },
       {
@@ -210,47 +202,41 @@ export function AiCommandPalette({
         group: "Reports",
         label: "Trial Balance",
         to: "/reports/trial-balance",
-        icon: BarChart3,
         moduleKey: "reports",
       },
       {
         id: "new-inv",
-        group: "Create",
-        label: "New Invoice",
+        group: "New",
+        label: "Invoice",
         to: "/invoices/new",
-        icon: Plus,
         moduleKey: "invoices",
       },
       {
         id: "new-exp",
-        group: "Create",
-        label: "New Expense",
+        group: "New",
+        label: "Expense",
         to: "/expenses/new",
-        icon: Plus,
         moduleKey: "expenses",
       },
       {
         id: "new-est",
-        group: "Create",
-        label: "New Estimate",
+        group: "New",
+        label: "Estimate",
         to: "/estimates/new",
-        icon: FileText,
         moduleKey: "estimates",
       },
       {
         id: "new-cli",
-        group: "Create",
-        label: "New Client",
+        group: "New",
+        label: "Client",
         to: "/clients/new",
-        icon: Plus,
         moduleKey: "clients",
       },
       {
         id: "new-bill",
-        group: "Create",
-        label: "New Vendor Bill",
+        group: "New",
+        label: "Vendor bill",
         to: "/bills/new",
-        icon: Plus,
         moduleKey: "bills",
       },
     ];
@@ -267,7 +253,6 @@ export function AiCommandPalette({
           group: item.group,
           label: item.label,
           sub: item.sub,
-          icon: item.icon,
           run: () => go(item.to),
         });
       }
@@ -288,7 +273,6 @@ export function AiCommandPalette({
           group: "Clients",
           label: name || String(c.sourceId),
           sub: String(c.email ?? ""),
-          icon: Users,
           run: () => go(`/clients/${c.sourceId}`),
         });
         if (list.length > 26) break;
@@ -302,12 +286,25 @@ export function AiCommandPalette({
         list.push({
           id: `inv-${inv.sourceId}`,
           group: "Invoices",
-          label: `Invoice #${inv.invoiceNumber || inv.sourceId} — ${org || "Client"}`,
+          label: `${inv.invoiceNumber || inv.sourceId}  ${org || "Client"}`,
           sub: `${statusLabel} · ${money(inv.amount, inv.currencyCode ?? undefined)}`,
-          icon: Receipt,
           run: () => go(`/invoices/${inv.sourceId}`),
         });
         if (list.length > 32) break;
+      }
+      for (const est of (estimates.data ?? []).slice(0, 200)) {
+        const raw = est.rawJson ?? {};
+        const org = String(raw.current_organization ?? raw.organization ?? "").trim();
+        const number = String(est.estimateNumber ?? raw.estimate_number ?? est.sourceId);
+        if (!`${number} ${org}`.toLowerCase().includes(ql)) continue;
+        list.push({
+          id: `est-${est.sourceId}`,
+          group: "Estimates",
+          label: `${number}  ${org || "Client"}`,
+          sub: money(est.amount, est.currencyCode ?? undefined),
+          run: () => go(`/estimates/${est.sourceId}`),
+        });
+        if (list.length > 35) break;
       }
       for (const exp of (expenses.data ?? []).slice(0, 200)) {
         const expId = exp.sourceId ?? exp.source_id ?? String(exp.id ?? "");
@@ -318,17 +315,33 @@ export function AiCommandPalette({
         list.push({
           id: `exp-${expId}`,
           group: "Expenses",
-          label: `${exp.vendor || "Expense"} · ${money(exp.amount, currency)}`,
-          sub: `${exp.date || ""} ${category ? `· ${category}` : ""}`,
-          icon: Wallet,
+          label: `${exp.vendor || "Expense"}  ${money(exp.amount, currency)}`,
+          sub: [exp.date, category].filter(Boolean).join(" · "),
           run: () => go(`/expenses/${expId}`),
         });
         if (list.length > 38) break;
       }
     }
 
-    return list.slice(0, 18);
-  }, [query, agent, clients.data, invoices.data, expenses.data, permissions]);
+    // A short lookup ("umb", "0000012") is a search: matching records lead and the ask rows
+    // follow. Anything that reads like a sentence is a question, so asking leads.
+    const looksLikeQuestion = q.includes("?") || q.split(/\s+/).length >= 3;
+    const asks = list.filter((item) => item.group === ASK_GROUP);
+    const records = list.filter((item) => item.group !== ASK_GROUP);
+    if (q && !looksLikeQuestion && records.length > 0) {
+      return [...records.slice(0, 18), ...asks];
+    }
+    return [...asks, ...records].slice(0, 20);
+  }, [
+    query,
+    agent,
+    pathname,
+    clients.data,
+    invoices.data,
+    estimates.data,
+    expenses.data,
+    permissions,
+  ]);
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -342,15 +355,18 @@ export function AiCommandPalette({
         className="cmd-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette and Ledger AI"
+        aria-label="Ask the ledger or search"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="cmd-input-row">
-          <Search size={16} />
+          <span className="ask-prompt" aria-hidden="true">
+            ›
+          </span>
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search records, jump to a report, or ask Ledger AI anything…"
+            aria-label="Ask the ledger or search"
+            placeholder="Ask a question, find a record, or go somewhere"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -369,44 +385,46 @@ export function AiCommandPalette({
               }
             }}
           />
-          <button type="button" className="btn ghost sm" onClick={onClose} aria-label="Close">
-            <X size={15} />
-          </button>
+          <kbd className="ask-kbd">esc</kbd>
         </div>
 
         <div className="cmd-list">
           {items.length === 0 ? (
-            <div className="cmd-empty">No matches. Press Enter to ask Ledger AI.</div>
+            <div className="cmd-empty">Nothing matches. Keep typing to ask the ledger.</div>
           ) : (
             items.map((item, idx) => {
-              const Icon = item.icon;
-              const isAi = item.group === "Ledger AI";
+              const isAi = item.group === ASK_GROUP;
+              const startsGroup = idx === 0 || items[idx - 1].group !== item.group;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`cmd-item ${idx === selectedIdx ? "is-selected" : ""} ${isAi ? "is-ai" : ""}`}
-                  onMouseEnter={() => setSelectedIdx(idx)}
-                  onClick={item.run}
-                >
-                  <Icon size={15} className="cmd-item-icon" />
-                  <div className="cmd-item-text">
-                    <div className="cmd-item-label">{item.label}</div>
-                    {item.sub ? <div className="cmd-item-sub">{item.sub}</div> : null}
-                  </div>
-                  <span className="cmd-item-group">{item.group}</span>
-                  <ArrowRight size={13} className="cmd-item-arrow" />
-                </button>
+                <Fragment key={item.id}>
+                  {startsGroup ? <div className="cmd-group-label">{item.group}</div> : null}
+                  <button
+                    type="button"
+                    className={`cmd-item ${idx === selectedIdx ? "is-selected" : ""} ${isAi ? "is-ai" : ""}`}
+                    onMouseEnter={() => setSelectedIdx(idx)}
+                    onClick={item.run}
+                  >
+                    <span className="cmd-item-mark" aria-hidden="true">
+                      {isAi ? "›" : ""}
+                    </span>
+                    <div className="cmd-item-text">
+                      <div className="cmd-item-label">{item.label}</div>
+                      {item.sub ? <div className="cmd-item-sub">{item.sub}</div> : null}
+                    </div>
+                    <span className="cmd-item-hint" aria-hidden="true">
+                      ↵
+                    </span>
+                  </button>
+                </Fragment>
               );
             })
           )}
         </div>
 
         <div className="cmd-foot">
-          <span>↑↓ Navigate</span>
-          <span>↵ Open / Ask</span>
-          <span>⌘J Copilot Drawer</span>
-          <span>Esc Close</span>
+          <span>↑↓ move</span>
+          <span>↵ {items[selectedIdx]?.group === ASK_GROUP ? "ask" : "open"}</span>
+          <span>⌘J assistant</span>
         </div>
       </div>
     </div>

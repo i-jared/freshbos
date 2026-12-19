@@ -208,10 +208,12 @@ function LocalModal({
             alignItems: "center",
             justifyContent: "space-between",
             padding: "16px 20px",
-            borderBottom: "1px solid #e2e8f0",
+            borderBottom: "1px solid var(--border)",
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{title}</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--text)" }}>
+            {title}
+          </h3>
           <button type="button" className="btn ghost sm" onClick={onClose}>
             <X size={16} />
           </button>
@@ -225,8 +227,8 @@ function LocalModal({
               justifyContent: "flex-end",
               gap: 8,
               padding: "12px 20px",
-              borderTop: "1px solid #e2e8f0",
-              background: "#f8fafc",
+              borderTop: "1px solid var(--border)",
+              background: "var(--wash)",
             }}
           >
             {footer}
@@ -362,7 +364,7 @@ function categoryAccentColor(category: string): string {
     c.includes("food") ||
     c.includes("coffee")
   )
-    return "#f97316";
+    return "var(--amber)";
   if (
     c.includes("hardware") ||
     c.includes("equipment") ||
@@ -376,7 +378,7 @@ function categoryAccentColor(category: string): string {
     c.includes("courier") ||
     c.includes("delivery")
   )
-    return "#eab308";
+    return "var(--amber)";
   if (
     c.includes("car") ||
     c.includes("truck") ||
@@ -384,14 +386,14 @@ function categoryAccentColor(category: string): string {
     c.includes("travel") ||
     c.includes("vehicle")
   )
-    return "#6366f1";
+    return "var(--blue-line)";
   if (
     c.includes("rent") ||
     c.includes("utilities") ||
     c.includes("phone") ||
     c.includes("internet")
   )
-    return "#8b5cf6";
+    return "var(--purple-line)";
   if (c.includes("fee") || c.includes("bank") || c.includes("stripe") || c.includes("accounting"))
     return "#ec4899";
   return "var(--blue)";
@@ -1134,7 +1136,7 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
             <button
               type="button"
               className="link-btn"
-              style={{ fontSize: 12, color: "#b45309", padding: 0 }}
+              style={{ fontSize: 12, color: "var(--amber)", padding: 0 }}
               onClick={(ev) => {
                 ev.stopPropagation();
                 setShowDuplicateModal(true);
@@ -1164,7 +1166,7 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
               className={clientName ? "ui-cell-sub" : "ui-cell-primary"}
               style={{
                 fontWeight: 400,
-                color: notes ? "#364758" : "#94a3b8",
+                color: notes ? "var(--text-muted)" : "var(--border-strong)",
                 display: "-webkit-box",
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: "vertical",
@@ -1205,7 +1207,7 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
                   border: "none",
                   padding: 4,
                   cursor: "pointer",
-                  color: "#61758a",
+                  color: "var(--text-faint)",
                   display: "inline-flex",
                   alignItems: "center",
                 }}
@@ -1370,7 +1372,7 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
             <strong
               style={{
                 fontSize: 14,
-                color: "#0f172a",
+                color: "var(--text)",
                 display: "flex",
                 alignItems: "center",
                 gap: 8,
@@ -1545,7 +1547,7 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
               justifyContent: "space-between",
               marginTop: 12,
               paddingTop: 10,
-              borderTop: "1px solid #e2e8f0",
+              borderTop: "1px solid var(--border)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -1669,18 +1671,18 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                background: "#fffbeb",
-                border: "1px solid #fde68a",
-                borderLeft: "4px solid #f59e0b",
+                background: "var(--amber-soft)",
+                border: "1px solid var(--amber-line)",
+                borderLeft: "4px solid var(--amber)",
                 borderRadius: 6,
                 padding: "10px 14px",
                 marginBottom: 12,
                 fontSize: 13.5,
-                color: "#78350f",
+                color: "var(--amber)",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Info size={17} style={{ color: "#d97706", flexShrink: 0 }} />
+                <Info size={17} style={{ color: "var(--amber)", flexShrink: 0 }} />
                 <span>
                   You have <strong>{duplicateCount}</strong> potential duplicate expenses.{" "}
                   <button
@@ -1709,7 +1711,7 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
                   background: "none",
                   border: "none",
                   cursor: "pointer",
-                  color: "#92400e",
+                  color: "var(--amber)",
                   padding: 2,
                 }}
               >
@@ -2141,11 +2143,11 @@ export function ExpensesPage({ openExpenseId }: { openExpenseId?: string } = {})
               style={{
                 padding: 14,
                 marginBottom: 14,
-                border: "1px dashed #cbd5e1",
+                border: "1px dashed var(--border-strong)",
                 borderRadius: 8,
-                background: "#f8fafc",
+                background: "var(--wash)",
                 fontSize: 13.5,
-                color: "#475569",
+                color: "var(--text-muted)",
               }}
             >
               <p style={{ margin: "0 0 10px" }}>
@@ -2502,8 +2504,8 @@ function ExpenseDetailReceiptDrawer({
             alignItems: "center",
             justifyContent: "space-between",
             padding: "16px 24px",
-            borderBottom: "1px solid #e2e8f0",
-            background: "#f8fafc",
+            borderBottom: "1px solid var(--border)",
+            background: "var(--wash)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -2511,10 +2513,10 @@ function ExpenseDetailReceiptDrawer({
               category={String(detail?.category?.title ?? exp.category_name ?? "Uncategorized")}
             />
             <div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0f172a" }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text)" }}>
                 {vendor || "Expense Details"}
               </h2>
-              <div style={{ fontSize: 12.5, color: "#64748b" }}>
+              <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>
                 Expense #{sourceId} · {expSourceLabel(exp)}
               </div>
             </div>
@@ -2600,7 +2602,7 @@ function ExpenseDetailReceiptDrawer({
             style={{
               padding: 24,
               overflowY: "auto",
-              borderRight: "1px solid #e2e8f0",
+              borderRight: "1px solid var(--border)",
               display: "flex",
               flexDirection: "column",
               gap: 14,
@@ -2678,13 +2680,20 @@ function ExpenseDetailReceiptDrawer({
             {/* Tax Breakdown Card */}
             <div
               style={{
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "var(--wash)",
+                border: "1px solid var(--border)",
                 borderRadius: 6,
                 padding: 12,
               }}
             >
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 6 }}>
+              <div
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: "var(--text-muted)",
+                  marginBottom: 6,
+                }}
+              >
                 TAX BREAKDOWN
               </div>
               {shownTaxes.length > 0 ? (
@@ -2715,7 +2724,7 @@ function ExpenseDetailReceiptDrawer({
                   </strong>
                 </div>
               ) : (
-                <div style={{ fontSize: 12.5, color: "#94a3b8" }}>
+                <div style={{ fontSize: 12.5, color: "var(--border-strong)" }}>
                   No tax recorded on this expense
                 </div>
               )}
@@ -2782,11 +2791,11 @@ function ExpenseDetailReceiptDrawer({
                 style={{
                   marginTop: "auto",
                   padding: 12,
-                  background: "#f0fdf4",
-                  border: "1px solid #bbf7d0",
+                  background: "var(--green-soft)",
+                  border: "1px solid var(--green-line)",
                   borderRadius: 6,
                   fontSize: 12,
-                  color: "#166534",
+                  color: "var(--green)",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700 }}>
@@ -2815,7 +2824,7 @@ function ExpenseDetailReceiptDrawer({
           {/* Right Pane: Live Receipt Attachment Binary Viewer */}
           <div
             style={{
-              background: "#1e293b",
+              background: "var(--text)",
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",
@@ -2827,13 +2836,13 @@ function ExpenseDetailReceiptDrawer({
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "10px 16px",
-                background: "#0f172a",
-                color: "#f8fafc",
+                background: "var(--text)",
+                color: "var(--wash)",
                 fontSize: 13,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                <Paperclip size={15} style={{ color: "#38bdf8" }} />
+                <Paperclip size={15} style={{ color: "var(--blue)" }} />
                 <span
                   style={{
                     fontWeight: 600,
@@ -2847,8 +2856,8 @@ function ExpenseDetailReceiptDrawer({
                 {mediaType && (
                   <span
                     style={{
-                      background: "#334155",
-                      color: "#e2e8f0",
+                      background: "var(--text-muted)",
+                      color: "var(--border)",
                       padding: "2px 8px",
                       borderRadius: 4,
                       fontSize: 11,
@@ -2968,15 +2977,22 @@ function ExpenseDetailReceiptDrawer({
                 <div
                   style={{
                     textAlign: "center",
-                    color: "#94a3b8",
+                    color: "var(--border-strong)",
                     maxWidth: 340,
                     padding: 32,
-                    border: "2px dashed #475569",
+                    border: "2px dashed var(--text-muted)",
                     borderRadius: 12,
                   }}
                 >
                   <Receipt size={42} style={{ marginBottom: 10, opacity: 0.6 }} />
-                  <div style={{ fontSize: 15, fontWeight: 600, color: "#e2e8f0", marginBottom: 6 }}>
+                  <div
+                    style={{
+                      fontSize: 15,
+                      fontWeight: 600,
+                      color: "var(--border)",
+                      marginBottom: 6,
+                    }}
+                  >
                     No Receipt Attached Yet
                   </div>
                   <div style={{ fontSize: 13, marginBottom: 16 }}>
@@ -3031,7 +3047,7 @@ function DuplicateExpensesModal({
         </button>
       }
     >
-      <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "#475569" }}>
+      <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "var(--text-muted)" }}>
         These expenses look like the same spending: the same amount and currency close together from
         the same or a similar merchant, or the same receipt file. Archive the copies you don&apos;t
         need, or keep them all.
@@ -3070,7 +3086,7 @@ function DuplicateExpensesModal({
         }}
       >
         {groups.length === 0 ? (
-          <div style={{ padding: 32, textAlign: "center", color: "#64748b" }}>
+          <div style={{ padding: 32, textAlign: "center", color: "var(--text-faint)" }}>
             All potential duplicates have been reviewed.
           </div>
         ) : (
@@ -3078,10 +3094,10 @@ function DuplicateExpensesModal({
             <div
               key={group.signature}
               style={{
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--border)",
                 borderRadius: 8,
                 padding: 14,
-                background: "#f8fafc",
+                background: "var(--wash)",
               }}
             >
               <div
@@ -3093,7 +3109,7 @@ function DuplicateExpensesModal({
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>
                     {formatDate(group.date)} · {money(group.amount, group.currency)}{" "}
                     {group.currency} · {group.items.length} expenses
                   </div>
@@ -3112,7 +3128,7 @@ function DuplicateExpensesModal({
                     key={expId(item)}
                     style={{
                       background: "#ffffff",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid var(--border-strong)",
                       borderRadius: 6,
                       padding: 10,
                       fontSize: 12.5,
@@ -3124,11 +3140,11 @@ function DuplicateExpensesModal({
                       <span>{item.vendor || "Unknown Merchant"}</span>
                       <span>{expHasReceipt(item) ? "📎 Has Receipt" : "No Receipt"}</span>
                     </div>
-                    <div style={{ color: "#64748b", marginTop: 2 }}>
+                    <div style={{ color: "var(--text-faint)", marginTop: 2 }}>
                       {expCategoryName(item, categoryMap)} · {expSourceLabel(item)}
                     </div>
                     {item.notes && (
-                      <div style={{ color: "#334155", marginTop: 4, fontSize: 12 }}>
+                      <div style={{ color: "var(--text-muted)", marginTop: 4, fontSize: 12 }}>
                         {item.notes}
                       </div>
                     )}
@@ -3314,7 +3330,7 @@ function ImportExpensesCsvModal({
   const errorList = errors.length > 0 && (
     <ul
       style={{
-        color: "var(--red, #b91c1c)",
+        color: "var(--red, var(--red))",
         fontSize: 12.5,
         margin: "8px 0 0",
         paddingLeft: 18,
@@ -3352,7 +3368,7 @@ function ImportExpensesCsvModal({
       >
         <div style={{ fontSize: 13, marginBottom: 10 }} role="status">
           {preview.checkFailed ? (
-            <span style={{ color: "var(--red, #b91c1c)" }}>
+            <span style={{ color: "var(--red, var(--red))" }}>
               Couldn&apos;t check these rows for duplicates. Look them over before importing.
             </span>
           ) : preview.sensitivity === "off" ? (
@@ -3404,7 +3420,10 @@ function ImportExpensesCsvModal({
                 const hit = check?.book[0];
                 const useFile = check?.inFile && (!hit || check.inFile.score > (hit.score ?? 0));
                 return (
-                  <tr key={i} style={check?.score ? { background: "#fff7ed" } : undefined}>
+                  <tr
+                    key={i}
+                    style={check?.score ? { background: "var(--amber-soft)" } : undefined}
+                  >
                     <td>
                       <input
                         type="checkbox"
@@ -3619,8 +3638,10 @@ function ManageCategoryList({
             <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
               <CategoryIcon category={cat.name} />
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 500, color: "#1e293b" }}>{cat.name}</div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--text)" }}>
+                  {cat.name}
+                </div>
+                <div style={{ fontSize: 12, color: "var(--text-faint)" }}>
                   {count === 0 ? "No expenses" : `${count} expense${count === 1 ? "" : "s"}`}
                 </div>
               </div>
@@ -3715,7 +3736,7 @@ function ManageCategoryList({
       <div className="category-manage-grid">{shown.map(row)}</div>
       {hidden.length > 0 && (
         <>
-          <h4 style={{ margin: "16px 0 8px", fontSize: 13, color: "#475569" }}>
+          <h4 style={{ margin: "16px 0 8px", fontSize: 13, color: "var(--text-muted)" }}>
             Hidden categories ({hidden.length}): not offered for new expenses
           </h4>
           <div className="category-manage-grid">{hidden.map(row)}</div>
@@ -3825,9 +3846,9 @@ const DUPLICATE_BADGE_STYLE = {
   borderRadius: 4,
   fontSize: 11,
   fontWeight: 600,
-  background: "#fef2f2",
-  color: "#b91c1c",
-  border: "1px solid #fecaca",
+  background: "var(--red-soft)",
+  color: "var(--red)",
+  border: "1px solid var(--red-soft)",
 } as const;
 
 const REVIEW_BADGE_STYLE = {
@@ -3835,9 +3856,9 @@ const REVIEW_BADGE_STYLE = {
   borderRadius: 4,
   fontSize: 11,
   fontWeight: 600,
-  background: "#fff7ed",
-  color: "#c2410c",
-  border: "1px solid #fed7aa",
+  background: "var(--amber-soft)",
+  color: "var(--red)",
+  border: "1px solid var(--amber-line)",
 } as const;
 
 function UploadReceiptToExpenseModal({
@@ -4503,16 +4524,18 @@ export function BillsPage() {
           <div style={{ fontSize: 34, fontWeight: 700, color: "var(--accent)" }}>
             {formatCurrencyTotals(kpis.overdue, baseCurrency)}
           </div>
-          <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>overdue</div>
+          <div style={{ fontSize: 13, color: "var(--text-faint)", marginTop: 2 }}>overdue</div>
         </div>
 
-        <div style={{ width: 1, height: 48, background: "#e2e8f0" }} />
+        <div style={{ width: 1, height: 48, background: "var(--border)" }} />
 
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 34, fontWeight: 700, color: "var(--accent)" }}>
             {formatCurrencyTotals(kpis.outstanding, baseCurrency)}
           </div>
-          <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>total outstanding</div>
+          <div style={{ fontSize: 13, color: "var(--text-faint)", marginTop: 2 }}>
+            total outstanding
+          </div>
         </div>
       </div>
 
@@ -4714,7 +4737,14 @@ export function BillsPage() {
                 (p) => billPaymentBillId(p) === activeBill.sourceId,
               ).length > 0 && (
                 <div style={{ marginTop: 12 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginBottom: 6 }}>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: "var(--text-faint)",
+                      marginBottom: 6,
+                    }}
+                  >
                     PAYMENT HISTORY
                   </div>
                   {(billPaymentsQuery.data ?? [])
@@ -4727,7 +4757,7 @@ export function BillsPage() {
                           justifyContent: "space-between",
                           fontSize: 12.5,
                           padding: "4px 0",
-                          borderBottom: "1px solid #f1f5f9",
+                          borderBottom: "1px solid var(--wash)",
                         }}
                       >
                         <span>
@@ -4788,27 +4818,34 @@ function BillSummary({ bill, vendorName }: { bill: GenericRow; vendorName: strin
         justifyContent: "space-between",
         gap: 12,
         padding: "6px 0",
-        borderBottom: "1px solid #f1f5f9",
+        borderBottom: "1px solid var(--wash)",
       }}
     >
-      <span style={{ color: "#64748b" }}>{label}</span>
+      <span style={{ color: "var(--text-faint)" }}>{label}</span>
       <strong style={{ textAlign: "right" }}>{value}</strong>
     </div>
   );
   return (
     <div
       style={{
-        border: "1px solid #e2e8f0",
+        border: "1px solid var(--border)",
         borderRadius: 8,
         padding: 18,
         background: "#fff",
         fontSize: 13.5,
       }}
     >
-      <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", letterSpacing: "0.04em" }}>
+      <div
+        style={{
+          fontSize: 12,
+          fontWeight: 700,
+          color: "var(--text-faint)",
+          letterSpacing: "0.04em",
+        }}
+      >
         BILL FROM
       </div>
-      <div style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", margin: "2px 0 14px" }}>
+      <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", margin: "2px 0 14px" }}>
         {vendorName}
       </div>
       {row("Bill number", String(raw.bill_number ?? bill.sourceNumber ?? bill.sourceId))}
@@ -4824,7 +4861,7 @@ function BillSummary({ bill, vendorName }: { bill: GenericRow; vendorName: strin
       {row("Paid", money(paid, cur))}
       {row("Still owed", money(owed, cur))}
       {raw.notes ? (
-        <p style={{ margin: "12px 0 0", color: "#475569", whiteSpace: "pre-wrap" }}>
+        <p style={{ margin: "12px 0 0", color: "var(--text-muted)", whiteSpace: "pre-wrap" }}>
           {String(raw.notes)}
         </p>
       ) : null}
@@ -5032,7 +5069,7 @@ export function VendorsPage() {
             <button
               type="button"
               className="btn primary"
-              style={{ background: "#22a722", borderColor: "#1d921d" }}
+              style={{ background: "var(--green)", borderColor: "var(--green)" }}
               onClick={openNewVendor}
             >
               New Vendor
@@ -5097,14 +5134,14 @@ export function VendorsPage() {
           <div style={{ fontSize: 34, fontWeight: 700, color: "var(--accent)" }}>
             {formatCurrencyTotals(vendorTotals.overdue, baseCurrency)}
           </div>
-          <div style={{ fontSize: 13, color: "#64748b" }}>overdue</div>
+          <div style={{ fontSize: 13, color: "var(--text-faint)" }}>overdue</div>
         </div>
-        <div style={{ width: 1, height: 48, background: "#e2e8f0" }} />
+        <div style={{ width: 1, height: 48, background: "var(--border)" }} />
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 34, fontWeight: 700, color: "var(--accent)" }}>
             {formatCurrencyTotals(vendorTotals.outstanding, baseCurrency)}
           </div>
-          <div style={{ fontSize: 13, color: "#64748b" }}>total outstanding</div>
+          <div style={{ fontSize: 13, color: "var(--text-faint)" }}>total outstanding</div>
         </div>
       </div>
 
@@ -5270,7 +5307,7 @@ export function VendorsPage() {
             // minWidth 0 and wrapping keep a long email inside its own column.
             const info = (label: string, value: string) => (
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, color: "#64748b" }}>{label}</div>
+                <div style={{ fontSize: 12, color: "var(--text-faint)" }}>{label}</div>
                 <strong style={{ display: "block", overflowWrap: "anywhere" }}>
                   {value || "—"}
                 </strong>
@@ -5281,7 +5318,7 @@ export function VendorsPage() {
               justifyContent: "space-between",
               gap: 12,
               padding: "8px 0",
-              borderBottom: "1px solid #f1f5f9",
+              borderBottom: "1px solid var(--wash)",
               fontSize: 13,
             } as const;
             return (
@@ -5291,7 +5328,7 @@ export function VendorsPage() {
                     display: "grid",
                     gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
                     gap: 12,
-                    background: "#f8fafc",
+                    background: "var(--wash)",
                     padding: 12,
                     borderRadius: 6,
                   }}
@@ -5458,8 +5495,8 @@ export function UploadsPage() {
                 width: 32,
                 height: 32,
                 borderRadius: 6,
-                background: isPdf ? "#fee2e2" : "#e0f2fe",
-                color: isPdf ? "#dc2626" : "#0284c7",
+                background: isPdf ? "var(--red-soft)" : "var(--blue-soft)",
+                color: isPdf ? "var(--red)" : "var(--blue)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -5507,9 +5544,9 @@ export function UploadsPage() {
               borderRadius: 4,
               fontSize: 11,
               fontWeight: 700,
-              background: badge === "PDF" ? "#fef2f2" : "#f0f9ff",
-              color: badge === "PDF" ? "#b91c1c" : "#0369a1",
-              border: `1px solid ${badge === "PDF" ? "#fecaca" : "#bae6fd"}`,
+              background: badge === "PDF" ? "var(--red-soft)" : "var(--accent-soft)",
+              color: badge === "PDF" ? "var(--red)" : "var(--blue)",
+              border: `1px solid ${badge === "PDF" ? "var(--red-soft)" : "var(--blue-soft)"}`,
             }}
           >
             {badge}
@@ -5541,7 +5578,7 @@ export function UploadsPage() {
           </div>
           <div
             className="ui-cell-sub"
-            style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#15803d" }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--green)" }}
           >
             <CheckCircle2 size={12} />{" "}
             {f.storage_status === "downloaded" ? "Verified Local" : "Stored"}
@@ -5592,7 +5629,7 @@ export function UploadsPage() {
             <button
               type="button"
               className="btn primary"
-              style={{ background: "#22a722", borderColor: "#1d921d" }}
+              style={{ background: "var(--green)", borderColor: "var(--green)" }}
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload size={15} /> Upload Documents
@@ -5638,10 +5675,10 @@ export function UploadsPage() {
             alignItems: "center",
             justifyContent: "space-between",
             padding: "16px 20px",
-            borderBottom: "1px solid #e2e8f0",
+            borderBottom: "1px solid var(--border)",
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0f172a" }}>
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text)" }}>
             Documents to Review
           </h2>
           <button type="button" className="btn sm" onClick={() => fileInputRef.current?.click()}>
@@ -5665,7 +5702,11 @@ export function UploadsPage() {
                 <tr>
                   <td
                     colSpan={5}
-                    style={{ textAlign: "center", padding: "28px 16px", color: "#64748b" }}
+                    style={{
+                      textAlign: "center",
+                      padding: "28px 16px",
+                      color: "var(--text-faint)",
+                    }}
                   >
                     {uploading
                       ? "Uploading…"
@@ -5825,7 +5866,7 @@ export function UploadsPage() {
                   key={f.source_id}
                   onClick={() => setPreviewFile(f)}
                   style={{
-                    border: "1px solid #e2e8f0",
+                    border: "1px solid var(--border)",
                     borderRadius: 8,
                     overflow: "hidden",
                     cursor: "pointer",
@@ -5837,7 +5878,7 @@ export function UploadsPage() {
                   <div
                     style={{
                       height: 150,
-                      background: "#f1f5f9",
+                      background: "var(--wash)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -5852,7 +5893,7 @@ export function UploadsPage() {
                         style={{ width: "100%", height: "100%", objectFit: "cover" }}
                       />
                     ) : (
-                      <div style={{ textAlign: "center", color: "#dc2626" }}>
+                      <div style={{ textAlign: "center", color: "var(--red)" }}>
                         <FileText size={38} />
                         <div style={{ fontSize: 11, fontWeight: 700, marginTop: 4 }}>
                           PDF DOCUMENT
@@ -5865,7 +5906,7 @@ export function UploadsPage() {
                       style={{
                         fontSize: 12.5,
                         fontWeight: 600,
-                        color: "#0f172a",
+                        color: "var(--text)",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
                         whiteSpace: "nowrap",
@@ -5873,7 +5914,7 @@ export function UploadsPage() {
                     >
                       {f.original_filename || f.source_id}
                     </div>
-                    <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
+                    <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 2 }}>
                       {formatBytes(f.byte_length)} · {f.entity_type || "receipt"}
                     </div>
                   </div>
@@ -5927,7 +5968,7 @@ export function UploadsPage() {
               display: "flex",
               justifyContent: "space-between",
               fontSize: 12.5,
-              color: "#64748b",
+              color: "var(--text-faint)",
             }}
           >
             <span>
@@ -5943,7 +5984,7 @@ export function UploadsPage() {
           <div
             style={{
               height: "68vh",
-              background: "#0f172a",
+              background: "var(--text)",
               borderRadius: 8,
               overflow: "auto",
               display: "flex",

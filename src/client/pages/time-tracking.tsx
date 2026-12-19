@@ -752,7 +752,7 @@ export function TimeTrackingPage() {
       className="card pad"
       style={{
         margin: "6px 0 12px",
-        background: "#f8fafc",
+        background: "var(--wash)",
         display: "grid",
         gridTemplateColumns: `repeat(${timeLog.canPick ? 4 : 3}, minmax(0, 1fr)) minmax(0, 1.4fr) ${editingEntryId ? "140px " : ""}${startEndMode ? "110px 110px" : "90px"} auto auto`,
         gap: 10,
@@ -1336,29 +1336,15 @@ export function TimeTrackingPage() {
   return (
     <>
       {/* Header */}
-      <div className="page-head" style={{ borderBottom: 0, marginBottom: 6, paddingBottom: 0 }}>
+      <div className="page-head" style={{ marginBottom: 18 }}>
         <div>
           <h1>Time Tracking</h1>
         </div>
         <div className="actions" style={{ gap: 16 }}>
           <div className="dropdown" style={{ position: "relative" }}>
-            <button
-              type="button"
-              style={{
-                border: 0,
-                background: "transparent",
-                color: "var(--ui-navy)",
-                fontWeight: 700,
-                fontSize: 16,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                cursor: "pointer",
-              }}
-              onClick={() => setMoreActionsOpen((v) => !v)}
-            >
+            <button type="button" className="btn" onClick={() => setMoreActionsOpen((v) => !v)}>
               <span>More Actions</span>
-              <ChevronDown size={17} style={{ color: "var(--accent)" }} />
+              <ChevronDown size={15} />
             </button>
             {moreActionsOpen && (
               <div className="menu" onClick={() => setMoreActionsOpen(false)}>
@@ -1509,7 +1495,7 @@ export function TimeTrackingPage() {
                 className="btn sm"
                 style={{
                   background: "var(--accent-soft)",
-                  borderColor: "#9ec5fe",
+                  borderColor: "var(--blue-line)",
                   color: "var(--accent)",
                 }}
                 onClick={jumpToLatestEntry}
@@ -1554,7 +1540,7 @@ export function TimeTrackingPage() {
             gap: 12,
             marginBottom: 14,
             background: "var(--accent-soft)",
-            borderColor: "#9ec5fe",
+            borderColor: "var(--blue-line)",
           }}
         >
           <span>
@@ -1579,10 +1565,10 @@ export function TimeTrackingPage() {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(7, minmax(0, 1fr)) 140px",
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--border-strong)",
               borderRadius: 6,
               overflow: "hidden",
-              background: "#eff3f8",
+              background: "var(--wash)",
               marginBottom: 16,
             }}
           >
@@ -1597,8 +1583,8 @@ export function TimeTrackingPage() {
                   onClick={() => setSelectedDate(wd.iso)}
                   style={{
                     border: 0,
-                    borderRight: "1px solid #cbd5e1",
-                    background: isSelected ? "#cbd5e1" : "transparent",
+                    borderRight: "1px solid var(--border-strong)",
+                    background: isSelected ? "var(--accent-soft)" : "transparent",
                     padding: "8px 12px",
                     textAlign: "left",
                     cursor: "pointer",
@@ -1662,7 +1648,7 @@ export function TimeTrackingPage() {
               display: "grid",
               gridTemplateColumns: "220px 1fr 160px",
               padding: "8px 12px",
-              borderBottom: "1px solid #cbd5e1",
+              borderBottom: "1px solid var(--border-strong)",
               fontSize: 12,
               color: "var(--text-muted)",
             }}
@@ -1699,11 +1685,11 @@ export function TimeTrackingPage() {
                 height: 38,
                 fontWeight: 700,
                 color: "var(--ui-navy)",
-                borderColor: "#8a99ad",
+                borderColor: "var(--text-faint)",
               }}
               onClick={() => openFloatingTimer(true)}
             >
-              <Play size={14} style={{ fill: "#64748b", color: "#64748b" }} />
+              <Play size={14} style={{ fill: "var(--text-faint)", color: "var(--text-faint)" }} />
               <span>Start Timer</span>
             </button>
           </div>
@@ -1889,9 +1875,9 @@ export function TimeTrackingPage() {
           {/* Gray Footer Bar: Daily Total: X:XX */}
           <div
             style={{
-              background: "#f1f3f6",
-              borderTop: "1px solid #cbd5e1",
-              borderBottom: "1px solid #cbd5e1",
+              background: "var(--wash)",
+              borderTop: "1px solid var(--border-strong)",
+              borderBottom: "1px solid var(--border-strong)",
               padding: "12px 14px",
               textAlign: "right",
               fontSize: 14,
@@ -1952,7 +1938,7 @@ export function TimeTrackingPage() {
                 gridTemplateColumns: "1fr 1fr 1fr auto",
                 gap: 10,
                 alignItems: "end",
-                background: "#f8fafc",
+                background: "var(--wash)",
                 borderBottom: "1px solid var(--border)",
               }}
             >
@@ -2154,7 +2140,7 @@ export function TimeTrackingPage() {
                 })}
               </tbody>
               <tfoot>
-                <tr style={{ background: "#f1f3f6", fontWeight: 700 }}>
+                <tr style={{ background: "var(--wash)", fontWeight: 700 }}>
                   <td style={{ padding: "12px" }}>Daily Column Totals</td>
                   {weekDays.map((wd) => {
                     const colSec = (entriesByDate.get(wd.iso) ?? []).reduce(
@@ -2196,7 +2182,7 @@ export function TimeTrackingPage() {
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(7, minmax(0, 1fr)) 96px",
-                background: "#f1f5f9",
+                background: "var(--wash)",
                 borderBottom: "1px solid var(--border)",
               }}
             >
@@ -2257,7 +2243,7 @@ export function TimeTrackingPage() {
                         ? "var(--accent-soft)"
                         : cell.inMonth
                           ? "#ffffff"
-                          : "#f8fafc",
+                          : "var(--wash)",
                       textAlign: "left",
                       display: "flex",
                       flexDirection: "column",
@@ -2327,7 +2313,7 @@ export function TimeTrackingPage() {
                       style={{
                         padding: 10,
                         borderBottom: "1px solid var(--border)",
-                        background: "#f8fafc",
+                        background: "var(--wash)",
                         textAlign: "right",
                         fontSize: 13,
                         fontWeight: 600,
@@ -2344,7 +2330,7 @@ export function TimeTrackingPage() {
             </div>
             <div
               style={{
-                background: "#f1f3f6",
+                background: "var(--wash)",
                 borderTop: "1px solid var(--border)",
                 padding: "12px 14px",
                 textAlign: "right",

@@ -89,7 +89,7 @@ export function AmountStatusCell({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
       <div style={{ display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }}>
-        {hasAttachment && <Paperclip size={13} style={{ color: "#64748b" }} />}
+        {hasAttachment && <Paperclip size={13} style={{ color: "var(--text-faint)" }} />}
         <span style={{ fontWeight: 500, color: "var(--ui-navy)", fontSize: 14 }}>
           {money(amount, cur)}
         </span>
@@ -547,7 +547,7 @@ export function ListTable<T>({
                   gap: 6,
                   background: "var(--accent-soft)",
                   color: "var(--accent)",
-                  border: "1px solid #9ec5fe",
+                  border: "1px solid var(--blue-line)",
                   borderRadius: 999,
                   padding: "3px 10px",
                   fontSize: 12.5,
