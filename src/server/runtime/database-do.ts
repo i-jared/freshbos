@@ -27,6 +27,7 @@ import { APP_COMMIT, APP_VERSION } from "../../shared/version";
 import { aiCategorizationPendingAt, runAiCategorizationStep } from "../ai/categorize";
 import { configureAiBinding } from "../ai/decider";
 import type { WorkersAiBinding } from "../ai/decider";
+import { configureVertexEnv } from "../ai/vertex";
 import {
   deliverNotificationEmails,
   notificationsPendingAt,
@@ -116,6 +117,7 @@ export class FreshbosDatabaseDO extends DurableObject<WorkerEnv> {
     configureSmtpConnector(connect as unknown as SmtpConnector);
     configureEmailBinding((env as { EMAIL?: unknown }).EMAIL as EmailBinding | undefined);
     configureAiBinding((env as { AI?: unknown }).AI as WorkersAiBinding | undefined);
+    configureVertexEnv(this.config.vars);
     // Local development (workerd) hands out bookmarks but can't restore them: no restore points there.
     configurePitr(
       this.config.runtimeEnv.production ? (ctx.storage as unknown as Partial<PitrStorage>) : null,

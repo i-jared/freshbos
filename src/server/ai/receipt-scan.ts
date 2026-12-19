@@ -30,6 +30,7 @@ import {
   WORKERS_AI_LOCAL_MESSAGE,
 } from "./decider";
 import type { AiProviderId, WorkersAiBinding } from "./decider";
+import { DEFAULT_FAST_MODEL, generateVertexJson } from "./vertex";
 
 /**
  * The default receipt model per provider (Settings → AI → "Receipt model" overrides it).
@@ -37,6 +38,7 @@ import type { AiProviderId, WorkersAiBinding } from "./decider";
  * zero data retention (developers.cloudflare.com/workers-ai/models/llama-4-scout-17b-16e-instruct/).
  */
 export const RECEIPT_MODELS: Record<AiProviderId, string | null> = {
+  vertex: DEFAULT_FAST_MODEL,
   cloudflare: "@cf/meta/llama-4-scout-17b-16e-instruct",
   typesafe: null,
   openai: "gpt-5.4-mini",
@@ -390,11 +392,31 @@ async function readWithTanstack(
   } as never);
 }
 
+async function readWithVertex(
+  cfg: ReceiptScanConfig,
+  file: ReceiptFile,
+  kind: DocumentKind = "receipt",
+): Promise<unknown> {
+  const { instructions } = PROMPTS[kind];
+  const { data } = await generateVertexJson({
+    prompt: instructions,
+    model: cfg.model,
+    tier: "fast",
+    file: { bytes: file.bytes, mediaType: file.mediaType },
+    serviceAccountJson: cfg.apiKey,
+    maxOutputTokens: 1024,
+  });
+  return data;
+}
+
 /** Reads a receipt with the configured provider. Throws on provider errors. */
 export async function readReceipt(
   cfg: ReceiptScanConfig,
   file: ReceiptFile,
 ): Promise<ReceiptFields> {
+  if (cfg.provider === "vertex") {
+    return normalizeReceipt(await readWithVertex(cfg, file, "receipt"));
+  }
   if (cfg.provider === "cloudflare") {
     const binding = getAiBinding();
     if (!binding) throw new Error("This Worker has no AI binding.");
@@ -434,6 +456,9 @@ export async function scanReceipt(db: DatabaseClient, file: ReceiptFile): Promis
 
 /** Reads a vendor's bill with the configured provider. Throws on provider errors. */
 export async function readBill(cfg: ReceiptScanConfig, file: ReceiptFile): Promise<BillFields> {
+  if (cfg.provider === "vertex") {
+    return normalizeBill(await readWithVertex(cfg, file, "bill"));
+  }
   if (cfg.provider === "cloudflare") {
     const binding = getAiBinding();
     if (!binding) throw new Error("This Worker has no AI binding.");

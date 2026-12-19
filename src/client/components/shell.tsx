@@ -38,7 +38,10 @@ import { UpdateBanner } from "./UpdateBanner";
 import { useToast } from "./toast";
 import { FloatingTimer, openFloatingTimer } from "./kit/FloatingTimer";
 import { LogoMark } from "./Logo";
+import { AiCommandPalette } from "./AiCommandPalette";
+import { AiCopilotDrawer } from "./AiCopilotDrawer";
 import { NoAccessScreen } from "./route-status";
+import { AgentProvider, useAgentSession } from "../lib/agent";
 import { ApiError, apiGet, apiSend, errorMessage, useExpenses, useResourceList } from "../lib/api";
 import { useBusinessProfile } from "../lib/business";
 import { money as formatMoney } from "../lib/format";
@@ -64,6 +67,7 @@ type NavEntry = {
 
 const PRIMARY_NAV: NavEntry[] = [
   { label: "Dashboard", to: "/", moduleKey: "dashboard", icon: LayoutDashboard },
+  { label: "AI Intelligence", to: "/ai", moduleKey: "reports", icon: Sparkles },
   { label: "Clients", to: "/clients", moduleKey: "clients", icon: Users },
   { label: "Estimates", to: "/estimates", moduleKey: "estimates", icon: FileText },
   {
@@ -139,6 +143,7 @@ const SHORTCUTS_LIST: Array<{
   moduleKey: string;
 }> = [
   { keys: ["g", "d"], label: "Go to Dashboard", to: "/", moduleKey: "dashboard" },
+  { keys: ["g", "l"], label: "Go to AI Intelligence", to: "/ai", moduleKey: "reports" },
   { keys: ["g", "c"], label: "Go to Clients", to: "/clients", moduleKey: "clients" },
   { keys: ["g", "e"], label: "Go to Estimates", to: "/estimates", moduleKey: "estimates" },
   { keys: ["g", "i"], label: "Go to Invoices", to: "/invoices", moduleKey: "invoices" },
@@ -280,6 +285,30 @@ function AuthenticatedShell({ session, user }: { session: SessionHandle; user: S
 }
 
 function AuthenticatedApp({ session, user }: { session: SessionHandle; user: SessionUser }) {
+  const currentPath = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    <AgentProvider
+      userSourceId={user.id}
+      userName={user.name}
+      pathname={currentPath}
+      pageTitle={titleForPath(currentPath)}
+    >
+      <AuthenticatedAppInner session={session} user={user} currentPath={currentPath} />
+    </AgentProvider>
+  );
+}
+
+function AuthenticatedAppInner({
+  session,
+  user,
+  currentPath,
+}: {
+  session: SessionHandle;
+  user: SessionUser;
+  currentPath: string;
+}) {
+  const agent = useAgentSession();
+  const [commandOpen, setCommandOpen] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   // Route guard: every in-app route declares its permission module (route-tree staticData.module).
   // The server enforces access on the API too; this keeps users out of pages they can't use.
@@ -295,7 +324,6 @@ function AuthenticatedApp({ session, user }: { session: SessionHandle; user: Ses
   const [accountProfileModalOpen, setAccountProfileModalOpen] = useState(false);
   // Off-canvas navigation on small screens; closes whenever the route changes.
   const [navOpen, setNavOpen] = useState(false);
-  const currentPath = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => setNavOpen(false), [currentPath]);
   useEffect(() => {
     if (!navOpen) return;
@@ -327,11 +355,25 @@ function AuthenticatedApp({ session, user }: { session: SessionHandle; user: Ses
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "k") {
+          e.preventDefault();
+          setCommandOpen((v) => !v);
+          return;
+        }
+        if (k === "j") {
+          e.preventDefault();
+          agent?.toggleOpen();
+          return;
+        }
+        return;
+      }
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable)
         return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.altKey) return;
 
       if (e.key === "?") {
         e.preventDefault();
@@ -364,7 +406,7 @@ function AuthenticatedApp({ session, user }: { session: SessionHandle; user: Ses
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigate, permissions]);
+  }, [navigate, permissions, agent]);
 
   const handleLogout = async () => {
     try {
@@ -390,6 +432,10 @@ function AuthenticatedApp({ session, user }: { session: SessionHandle; user: Ses
           onToggleNav={() => setNavOpen((v) => !v)}
           user={user}
           permissions={permissions}
+          onOpenCommand={() => setCommandOpen(true)}
+          onToggleAgent={() => agent?.toggleOpen()}
+          agentOpen={Boolean(agent?.open)}
+          agentPendingCount={agent?.pendingFollowups.length ?? 0}
           onOpenShortcuts={() => setShortcutsModalOpen(true)}
           onOpenAccountProfile={() => setAccountProfileModalOpen(true)}
           onLogout={handleLogout}
@@ -399,6 +445,13 @@ function AuthenticatedApp({ session, user }: { session: SessionHandle; user: Ses
           {routeAllowed ? <Outlet /> : <NoAccessScreen homeTo={firstAllowedPath(permissions)} />}
         </main>
       </div>
+
+      <AiCopilotDrawer pathname={currentPath} />
+      <AiCommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        permissions={permissions}
+      />
 
       {canUse(permissions, "timeTracking") ? <FloatingTimer /> : null}
 
@@ -959,6 +1012,10 @@ function TopBar({
   onToggleNav,
   user,
   permissions,
+  onOpenCommand,
+  onToggleAgent,
+  agentOpen,
+  agentPendingCount,
   onOpenShortcuts,
   onOpenAccountProfile,
   onLogout,
@@ -967,6 +1024,10 @@ function TopBar({
   onToggleNav: () => void;
   user: SessionUser;
   permissions: SessionPermissions;
+  onOpenCommand: () => void;
+  onToggleAgent: () => void;
+  agentOpen: boolean;
+  agentPendingCount: number;
   onOpenShortcuts: () => void;
   onOpenAccountProfile: () => void;
   onLogout: () => Promise<void>;
@@ -1239,12 +1300,38 @@ function TopBar({
 
       <button
         type="button"
+        className="topbar-cmd-btn"
+        title="Command Palette & Search (⌘K)"
+        onClick={onOpenCommand}
+      >
+        <Search size={14} />
+        <span>Search or ask…</span>
+        <kbd className="kbd">⌘K</kbd>
+      </button>
+
+      <button
+        type="button"
+        className={`topbar-ai-btn ${agentOpen ? "is-open" : ""}`}
+        title="Toggle Ledger AI Copilot (⌘J)"
+        onClick={onToggleAgent}
+      >
+        <span className="topbar-ai-dot" />
+        <Sparkles size={14} />
+        <span>Ledger AI</span>
+        {agentPendingCount > 0 ? (
+          <span className="topbar-ai-count">{agentPendingCount}</span>
+        ) : null}
+        <kbd className="ai-kbd-dark">⌘J</kbd>
+      </button>
+
+      <button
+        type="button"
         className="icon-btn"
-        title="Search"
+        title="Quick Search"
         aria-label="Search"
         onClick={() => setOpen(searching ? null : "search")}
       >
-        <Search size={19} />
+        <Search size={18} />
       </button>
 
       <div className="dropdown">

@@ -1,0 +1,48 @@
+name: lit-money
+
+services:
+  money:
+    build: .
+    image: lit-money:production
+    container_name: lit-money
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-3500}:8787"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATA_DIR: /data
+      ENVIRONMENT: production
+      APP_URL: "${APP_URL:-}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      SECURE_COOKIE: "${SECURE_COOKIE:-true}"
+      SETTINGS_ENCRYPTION_KEY: "${SETTINGS_ENCRYPTION_KEY:-}"
+      SETUP_TOKEN: "${SETUP_TOKEN:-}"
+      GOOGLE_SA_KEY_FILE: /secrets/gcp-sa.json
+      GOOGLE_VERTEX_PROJECT: "${GOOGLE_VERTEX_PROJECT:-}"
+      GOOGLE_VERTEX_LOCATION: "${GOOGLE_VERTEX_LOCATION:-global}"
+      AI_FAST_MODEL: "${AI_FAST_MODEL:-gemini-helium}"
+      AI_PRO_MODEL: "${AI_PRO_MODEL:-gemini-4-neon}"
+      UPDATE_CHECK: "${UPDATE_CHECK:-off}"
+    volumes:
+      - lit-money-data:/data
+      - "${GOOGLE_SA_HOST_FILE:-./secrets/gcp-sa.json}:/secrets/gcp-sa.json:ro"
+    restart: unless-stopped
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1536m
+    pids_limit: 256
+    stop_grace_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  lit-money-data:

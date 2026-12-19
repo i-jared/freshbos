@@ -42,6 +42,14 @@ type AiStatus = {
   providers: ProviderInfo[];
   workersAiAvailable: boolean;
   workersAiProblem?: string | null;
+  vertex?: {
+    configured: boolean;
+    project: string | null;
+    location: string;
+    fastModel: string;
+    proModel: string;
+  };
+  vertexAvailable?: boolean;
 };
 
 type AiSettings = {
@@ -336,11 +344,36 @@ export function AiSettingsPage() {
   const savedInfo = providers.find((p) => p.id === savedProvider);
   /** Who receives the expenses, in words. */
   const recipient =
-    savedProvider === "cloudflare"
-      ? "Cloudflare Workers AI, on your own Cloudflare account"
-      : savedInfo
-        ? `${savedInfo.label}, using your API key`
-        : "the AI provider";
+    savedProvider === "vertex"
+      ? `Google Cloud Vertex AI (${status?.vertex?.project ?? "your Google Cloud project"})`
+      : savedProvider === "cloudflare"
+        ? "Cloudflare Workers AI, on your own Cloudflare account"
+        : savedInfo
+          ? `${savedInfo.label}, using your API key`
+          : "the AI provider";
+
+  const enableVertexDefaults = async () => {
+    setError(null);
+    setSaving(true);
+    try {
+      await apiSend("/api/settings/ai", "PUT", {
+        provider: "vertex",
+        model: status?.vertex?.fastModel || "gemini-helium",
+        autoApplyThreshold: 85,
+        autoCategorize: true,
+        receiptScanning: true,
+      });
+      await refresh();
+      toast(
+        "Google Cloud Vertex AI (Gemini 4) enabled for categorization & receipt scanning",
+        "success",
+      );
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div style={{ maxWidth: 900, display: "grid", gap: 20 }}>
@@ -365,6 +398,44 @@ export function AiSettingsPage() {
         <div className="notice warn" role="alert">
           {error}
         </div>
+      ) : null}
+
+      {status?.vertexAvailable ? (
+        <section
+          className="card pad"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 16,
+            flexWrap: "wrap",
+            borderLeft: "3px solid var(--green)",
+          }}
+        >
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span className="badge green">Vertex AI Connected</span>
+              <span className="muted" style={{ fontFamily: "var(--mono)", fontSize: 12 }}>
+                {status.vertex?.project} · {status.vertex?.location} · {status.vertex?.fastModel}{" "}
+                &amp; {status.vertex?.proModel}
+              </span>
+            </div>
+            <p className="muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
+              Ledger AI Copilot, CFO Briefs, Close Audits, Report Explainers, and Quick Capture are
+              live on your Google Cloud account.
+            </p>
+          </div>
+          {savedProvider !== "vertex" || !autoOn || !scanOn ? (
+            <button
+              type="button"
+              className="btn primary"
+              onClick={enableVertexDefaults}
+              disabled={saving}
+            >
+              <Sparkles size={14} /> Enable Vertex AI for Expenses &amp; Receipts
+            </button>
+          ) : null}
+        </section>
       ) : null}
 
       <section className="card" style={{ padding: 20, display: "grid", gap: 14 }}>
@@ -432,6 +503,15 @@ export function AiSettingsPage() {
           </label>
         ) : null}
 
+        {provider === "vertex" ? (
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+            Runs on your Google Cloud Vertex AI account using{" "}
+            <code>{status?.vertex?.fastModel ?? "gemini-helium"}</code> for fast categorization
+            &amp; multimodal receipt/bill scanning and{" "}
+            <code>{status?.vertex?.proModel ?? "gemini-4-neon"}</code> for deep financial analysis.
+            Uses the mounted service account key automatically — no API key required here.
+          </p>
+        ) : null}
         {provider === "cloudflare" ? (
           <p className="muted" style={{ margin: 0, fontSize: 13 }}>
             Runs on your Cloudflare account through the Worker&apos;s <code>AI</code> binding: no

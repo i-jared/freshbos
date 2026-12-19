@@ -1,0 +1,21 @@
+money.lambert.institute {
+    import security_access
+    encode zstd gzip
+    request_body {
+        max_size 16MiB
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "same-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        -Server
+    }
+    reverse_proxy 127.0.0.1:3500 {
+        transport http {
+            dial_timeout 3s
+            response_header_timeout 120s
+        }
+    }
+}

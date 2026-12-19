@@ -99,6 +99,10 @@ export default defineConfig((ctx) => ({
       // FRESHBOS_REMOTE_BINDINGS=1 sends it to the real Workers AI during `pnpm run dev` (Workers AI
       // has no local simulator); without it, AI calls fail locally with "needs to be run remotely".
       AI: bindings.ai({ dev: { remote: process.env.FRESHBOS_REMOTE_BINDINGS === "1" } }),
+      AccountingAgent: bindings.durableObject({
+        worker: "freshbos",
+        exportName: "AccountingAgent",
+      }),
       ...localDevVars(ctx.mode),
     },
     exports: {
@@ -106,6 +110,9 @@ export default defineConfig((ctx) => ({
       // src/server/rpc.ts reaches it through `exports` rather than a binding: a binding has to name its
       // Worker, and Workers Builds deploys under the name chosen in the Deploy to Cloudflare setup page.
       FreshbosDatabaseDO: exports.durableObject({
+        storage: "sqlite",
+      }),
+      AccountingAgent: exports.durableObject({
         storage: "sqlite",
       }),
     },

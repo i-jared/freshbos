@@ -14,6 +14,7 @@ dist/
 .wrangler/
 .tanstack/
 data/
+secrets/
 freshbos.sqlite*
 *.db
 *.sqlite

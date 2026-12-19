@@ -9,8 +9,11 @@ import {
   PieChart,
   Plus,
   RefreshCw,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
+import type { CashForecastReport, CloseReadinessReport } from "../../server/ai/intelligence";
+import { useAgentSession } from "../lib/agent";
 import { apiGet, useExpenses, useResourceList } from "../lib/api";
 import { useCanRead } from "../lib/can";
 import type { ExpenseRow, GenericRow, InvoiceRow, PaymentRow } from "../lib/api";
@@ -129,6 +132,28 @@ export function DashboardPage() {
   const bankConnections = useResourceList<BankConnectionRow>("bankConnections");
   // Members without the Banking module (managers) can't open Bank Connections: no card for them.
   const canSeeBanking = useCanRead()("/api/resources/bankConnections");
+  const canSeeAi = useCanRead()("/api/ai/close-readiness");
+  const agent = useAgentSession();
+  const closeQuery = useQuery({
+    queryKey: ["ai", "close-readiness", baseCurrency],
+    queryFn: () =>
+      apiGet<CloseReadinessReport>(
+        `/api/ai/close-readiness?currency=${encodeURIComponent(baseCurrency)}`,
+      ),
+    enabled: canSeeAi,
+    staleTime: 60_000,
+    meta: { silentError: true },
+  });
+  const forecastQuery = useQuery({
+    queryKey: ["ai", "cash-forecast", baseCurrency],
+    queryFn: () =>
+      apiGet<CashForecastReport>(
+        `/api/ai/cash-forecast?weeks=13&currency=${encodeURIComponent(baseCurrency)}`,
+      ),
+    enabled: canSeeAi,
+    staleTime: 60_000,
+    meta: { silentError: true },
+  });
   const clients = useResourceList<GenericRow>("clients");
 
   // Fresh install: no clients, invoices or expenses yet → show the getting-started card.
@@ -269,8 +294,8 @@ export function DashboardPage() {
         <div
           className="card pad mb"
           style={{
-            background: "#f0f7ff",
-            borderColor: "#9ec5fe",
+            background: "var(--parchment)",
+            borderColor: "var(--rule-strong)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -312,6 +337,56 @@ export function DashboardPage() {
 
       {/* Single-column stack of dashboard cards */}
       <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+        {canSeeAi && closeQuery.data ? (
+          <section className="ai-dash-pulse" aria-label="AI Financial Pulse">
+            <div className="ai-dash-pulse-left">
+              <div className="ai-dash-pulse-kicker">
+                <span className="topbar-ai-dot" /> LEDGER INTELLIGENCE · GEMINI 4
+              </div>
+              <div className="ai-dash-pulse-metrics">
+                <div>
+                  <span className="ai-dash-pulse-lbl">Close Readiness</span>
+                  <strong>
+                    {closeQuery.data.score}/100{" "}
+                    <span className="ai-dash-pulse-grade">{closeQuery.data.grade}</span>
+                  </strong>
+                </div>
+                <div>
+                  <span className="ai-dash-pulse-lbl">Open Exceptions</span>
+                  <strong>
+                    {closeQuery.data.checks.filter((c) => c.severity !== "pass").length}
+                  </strong>
+                </div>
+                {forecastQuery.data ? (
+                  <div>
+                    <span className="ai-dash-pulse-lbl">13-Week Cash Outlook</span>
+                    <strong>{money(forecastQuery.data.endingCash13w, baseCurrency)}</strong>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+            <div className="ai-dash-pulse-actions">
+              <Link to="/ai" className="btn sm ai-pulse-link">
+                Open AI Hub
+              </Link>
+              {agent ? (
+                <button
+                  type="button"
+                  className="btn sm ai-pulse-ask"
+                  onClick={() =>
+                    agent.ask(
+                      "Give me a crisp executive pulse check on our live books, cash outlook, and top close exceptions.",
+                      { openDrawer: true, tier: "fast" },
+                    )
+                  }
+                >
+                  <Sparkles size={13} /> Ask Ledger AI
+                </button>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
         {isEmptyBusiness && (
           <GettingStartedCard
             state={{

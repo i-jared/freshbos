@@ -13,8 +13,20 @@
 import { BaseEvaluateAdapter, buildBaseUsage } from "@tanstack/ai";
 import type { AnyEvaluateAdapter } from "@tanstack/ai";
 import type { EvaluateAdapterResult, EvaluateOptions, WireAnswer } from "@tanstack/ai/adapters";
+import {
+  DEFAULT_FAST_MODEL,
+  DEFAULT_PRO_MODEL,
+  VertexDecisionAdapter,
+  vertexProblem,
+} from "./vertex";
 
-export type AiProviderId = "cloudflare" | "typesafe" | "openai" | "gemini" | "openrouter";
+export type AiProviderId =
+  | "vertex"
+  | "cloudflare"
+  | "typesafe"
+  | "openai"
+  | "gemini"
+  | "openrouter";
 
 export type AiProviderInfo = {
   id: AiProviderId;
@@ -27,6 +39,14 @@ export type AiProviderInfo = {
 };
 
 export const AI_PROVIDERS: Record<AiProviderId, AiProviderInfo> = {
+  vertex: {
+    id: "vertex",
+    label: "Google Cloud Vertex AI (Gemini 4)",
+    needsKey: false,
+    defaultModel: DEFAULT_FAST_MODEL,
+    models: [DEFAULT_FAST_MODEL, DEFAULT_PRO_MODEL],
+    keyHint: "Service Account JSON (optional if mounted in environment)",
+  },
   cloudflare: {
     id: "cloudflare",
     label: "Cloudflare Workers AI",
@@ -228,6 +248,7 @@ export type DeciderConfig = { provider: AiProviderId; model: string; apiKey: str
 /** Why a config can't be used yet, or null when it can. */
 export function deciderConfigProblem(cfg: DeciderConfig): string | null {
   const info = AI_PROVIDERS[cfg.provider];
+  if (cfg.provider === "vertex") return vertexProblem(null, cfg.apiKey);
   if (info.needsKey && !cfg.apiKey)
     return `Add your ${info.keyHint ?? "API key"} in Settings → AI.`;
   if (cfg.provider === "cloudflare") return workersAiProblem();
@@ -241,6 +262,8 @@ export async function createDecider(cfg: DeciderConfig): Promise<AnyEvaluateAdap
   const model = cfg.model || AI_PROVIDERS[cfg.provider].defaultModel;
   const key = cfg.apiKey ?? "";
   switch (cfg.provider) {
+    case "vertex":
+      return new VertexDecisionAdapter(model, cfg.apiKey);
     case "cloudflare":
       return new WorkersAiDecisionAdapter(aiBinding!, model);
     case "typesafe": {

@@ -1,6 +1,7 @@
 allowBuilds:
   "@google/genai": false
   "@openrouter/sdk": false
+  core-js-pure: false
   protobufjs: false
   workerd: true
 catalog:
@@ -27,6 +28,11 @@ minimumReleaseAgeExclude:
   - "@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0"
   - miniflare@5.20261210.1
   - vite-plus@1.11.0
+  - "@ai-sdk/gateway@4.0.176"
+  - "@ai-sdk/google-vertex@5.0.169"
+  - "@ai-sdk/google@4.0.146"
+  - "@ai-sdk/react@4.0.211"
+  - ai@7.1.15
 overrides:
   vite@*: "catalog:"
 skills:

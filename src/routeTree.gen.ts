@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from "./routes/__root"
 import { Route as appIndexRouteImport } from "./routes/app/index"
 import { Route as appAccountingRouteImport } from "./routes/app/accounting"
 import { Route as appAccountsRouteImport } from "./routes/app/accounts"
+import { Route as appAiRouteImport } from "./routes/app/ai"
 import { Route as appAppsRouteImport } from "./routes/app/apps"
 import { Route as appBankingRouteImport } from "./routes/app/banking"
 import { Route as appBillsRouteImport } from "./routes/app/bills"
@@ -89,6 +90,14 @@ import { Route as ApiAdminRestoreRouteImport } from "./routes/api/admin/restore"
 import { Route as ApiAdminSeedSqlRouteImport } from "./routes/api/admin/seed-sql"
 import { Route as ApiAdminSetPasswordRouteImport } from "./routes/api/admin/set-password"
 import { Route as ApiAdminStatusRouteImport } from "./routes/api/admin/status"
+import { Route as ApiAiBriefRouteImport } from "./routes/api/ai/brief"
+import { Route as ApiAiCaptureRouteImport } from "./routes/api/ai/capture"
+import { Route as ApiAiCashForecastRouteImport } from "./routes/api/ai/cash-forecast"
+import { Route as ApiAiCloseAuditRouteImport } from "./routes/api/ai/close-audit"
+import { Route as ApiAiCloseReadinessRouteImport } from "./routes/api/ai/close-readiness"
+import { Route as ApiAiCollectionEmailRouteImport } from "./routes/api/ai/collection-email"
+import { Route as ApiAiExplainReportRouteImport } from "./routes/api/ai/explain-report"
+import { Route as ApiAiStatusRouteImport } from "./routes/api/ai/status"
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$"
 import { Route as ApiAuthChangePasswordRouteImport } from "./routes/api/auth/change-password"
 import { Route as ApiAuthConnectedAppsRouteImport } from "./routes/api/auth/connected-apps"
@@ -289,6 +298,11 @@ const appAccountingRoute = appAccountingRouteImport.update({
 const appAccountsRoute = appAccountsRouteImport.update({
   id: "/accounts",
   path: "/accounts",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const appAiRoute = appAiRouteImport.update({
+  id: "/ai",
+  path: "/ai",
   getParentRoute: () => rootRouteImport,
 } as any)
 const appAppsRoute = appAppsRouteImport.update({
@@ -677,6 +691,46 @@ const ApiAdminSetPasswordRoute = ApiAdminSetPasswordRouteImport.update({
 const ApiAdminStatusRoute = ApiAdminStatusRouteImport.update({
   id: "/api/admin/status",
   path: "/api/admin/status",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiBriefRoute = ApiAiBriefRouteImport.update({
+  id: "/api/ai/brief",
+  path: "/api/ai/brief",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiCaptureRoute = ApiAiCaptureRouteImport.update({
+  id: "/api/ai/capture",
+  path: "/api/ai/capture",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiCashForecastRoute = ApiAiCashForecastRouteImport.update({
+  id: "/api/ai/cash-forecast",
+  path: "/api/ai/cash-forecast",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiCloseAuditRoute = ApiAiCloseAuditRouteImport.update({
+  id: "/api/ai/close-audit",
+  path: "/api/ai/close-audit",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiCloseReadinessRoute = ApiAiCloseReadinessRouteImport.update({
+  id: "/api/ai/close-readiness",
+  path: "/api/ai/close-readiness",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiCollectionEmailRoute = ApiAiCollectionEmailRouteImport.update({
+  id: "/api/ai/collection-email",
+  path: "/api/ai/collection-email",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiExplainReportRoute = ApiAiExplainReportRouteImport.update({
+  id: "/api/ai/explain-report",
+  path: "/api/ai/explain-report",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiStatusRoute = ApiAiStatusRouteImport.update({
+  id: "/api/ai/status",
+  path: "/api/ai/status",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -1727,6 +1781,7 @@ export interface FileRoutesByFullPath {
   "/": typeof appIndexRoute
   "/accounting": typeof appAccountingRoute
   "/accounts": typeof appAccountsRoute
+  "/ai": typeof appAiRoute
   "/apps": typeof appAppsRoute
   "/banking": typeof appBankingRoute
   "/bills": typeof appBillsRoute
@@ -1804,6 +1859,14 @@ export interface FileRoutesByFullPath {
   "/api/admin/seed-sql": typeof ApiAdminSeedSqlRoute
   "/api/admin/set-password": typeof ApiAdminSetPasswordRoute
   "/api/admin/status": typeof ApiAdminStatusRoute
+  "/api/ai/brief": typeof ApiAiBriefRoute
+  "/api/ai/capture": typeof ApiAiCaptureRoute
+  "/api/ai/cash-forecast": typeof ApiAiCashForecastRoute
+  "/api/ai/close-audit": typeof ApiAiCloseAuditRoute
+  "/api/ai/close-readiness": typeof ApiAiCloseReadinessRoute
+  "/api/ai/collection-email": typeof ApiAiCollectionEmailRoute
+  "/api/ai/explain-report": typeof ApiAiExplainReportRoute
+  "/api/ai/status": typeof ApiAiStatusRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
   "/api/auth/change-password": typeof ApiAuthChangePasswordRoute
   "/api/auth/connected-apps": typeof ApiAuthConnectedAppsRouteWithChildren
@@ -1995,6 +2058,7 @@ export interface FileRoutesByTo {
   "/": typeof appIndexRoute
   "/accounting": typeof appAccountingRoute
   "/accounts": typeof appAccountsRoute
+  "/ai": typeof appAiRoute
   "/apps": typeof appAppsRoute
   "/banking": typeof appBankingRoute
   "/bills": typeof appBillsRoute
@@ -2072,6 +2136,14 @@ export interface FileRoutesByTo {
   "/api/admin/seed-sql": typeof ApiAdminSeedSqlRoute
   "/api/admin/set-password": typeof ApiAdminSetPasswordRoute
   "/api/admin/status": typeof ApiAdminStatusRoute
+  "/api/ai/brief": typeof ApiAiBriefRoute
+  "/api/ai/capture": typeof ApiAiCaptureRoute
+  "/api/ai/cash-forecast": typeof ApiAiCashForecastRoute
+  "/api/ai/close-audit": typeof ApiAiCloseAuditRoute
+  "/api/ai/close-readiness": typeof ApiAiCloseReadinessRoute
+  "/api/ai/collection-email": typeof ApiAiCollectionEmailRoute
+  "/api/ai/explain-report": typeof ApiAiExplainReportRoute
+  "/api/ai/status": typeof ApiAiStatusRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
   "/api/auth/change-password": typeof ApiAuthChangePasswordRoute
   "/api/auth/connected-apps": typeof ApiAuthConnectedAppsRouteWithChildren
@@ -2264,6 +2336,7 @@ export interface FileRoutesById {
   "/": typeof appIndexRoute
   "/accounting": typeof appAccountingRoute
   "/accounts": typeof appAccountsRoute
+  "/ai": typeof appAiRoute
   "/apps": typeof appAppsRoute
   "/banking": typeof appBankingRoute
   "/bills": typeof appBillsRoute
@@ -2341,6 +2414,14 @@ export interface FileRoutesById {
   "/api/admin/seed-sql": typeof ApiAdminSeedSqlRoute
   "/api/admin/set-password": typeof ApiAdminSetPasswordRoute
   "/api/admin/status": typeof ApiAdminStatusRoute
+  "/api/ai/brief": typeof ApiAiBriefRoute
+  "/api/ai/capture": typeof ApiAiCaptureRoute
+  "/api/ai/cash-forecast": typeof ApiAiCashForecastRoute
+  "/api/ai/close-audit": typeof ApiAiCloseAuditRoute
+  "/api/ai/close-readiness": typeof ApiAiCloseReadinessRoute
+  "/api/ai/collection-email": typeof ApiAiCollectionEmailRoute
+  "/api/ai/explain-report": typeof ApiAiExplainReportRoute
+  "/api/ai/status": typeof ApiAiStatusRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
   "/api/auth/change-password": typeof ApiAuthChangePasswordRoute
   "/api/auth/connected-apps": typeof ApiAuthConnectedAppsRouteWithChildren
@@ -2534,6 +2615,7 @@ export interface FileRouteTypes {
     | "/"
     | "/accounting"
     | "/accounts"
+    | "/ai"
     | "/apps"
     | "/banking"
     | "/bills"
@@ -2611,6 +2693,14 @@ export interface FileRouteTypes {
     | "/api/admin/seed-sql"
     | "/api/admin/set-password"
     | "/api/admin/status"
+    | "/api/ai/brief"
+    | "/api/ai/capture"
+    | "/api/ai/cash-forecast"
+    | "/api/ai/close-audit"
+    | "/api/ai/close-readiness"
+    | "/api/ai/collection-email"
+    | "/api/ai/explain-report"
+    | "/api/ai/status"
     | "/api/auth/$"
     | "/api/auth/change-password"
     | "/api/auth/connected-apps"
@@ -2802,6 +2892,7 @@ export interface FileRouteTypes {
     | "/"
     | "/accounting"
     | "/accounts"
+    | "/ai"
     | "/apps"
     | "/banking"
     | "/bills"
@@ -2879,6 +2970,14 @@ export interface FileRouteTypes {
     | "/api/admin/seed-sql"
     | "/api/admin/set-password"
     | "/api/admin/status"
+    | "/api/ai/brief"
+    | "/api/ai/capture"
+    | "/api/ai/cash-forecast"
+    | "/api/ai/close-audit"
+    | "/api/ai/close-readiness"
+    | "/api/ai/collection-email"
+    | "/api/ai/explain-report"
+    | "/api/ai/status"
     | "/api/auth/$"
     | "/api/auth/change-password"
     | "/api/auth/connected-apps"
@@ -3070,6 +3169,7 @@ export interface FileRouteTypes {
     | "/"
     | "/accounting"
     | "/accounts"
+    | "/ai"
     | "/apps"
     | "/banking"
     | "/bills"
@@ -3147,6 +3247,14 @@ export interface FileRouteTypes {
     | "/api/admin/seed-sql"
     | "/api/admin/set-password"
     | "/api/admin/status"
+    | "/api/ai/brief"
+    | "/api/ai/capture"
+    | "/api/ai/cash-forecast"
+    | "/api/ai/close-audit"
+    | "/api/ai/close-readiness"
+    | "/api/ai/collection-email"
+    | "/api/ai/explain-report"
+    | "/api/ai/status"
     | "/api/auth/$"
     | "/api/auth/change-password"
     | "/api/auth/connected-apps"
@@ -3339,6 +3447,7 @@ export interface RootRouteChildren {
   appIndexRoute: typeof appIndexRoute
   appAccountingRoute: typeof appAccountingRoute
   appAccountsRoute: typeof appAccountsRoute
+  appAiRoute: typeof appAiRoute
   appAppsRoute: typeof appAppsRoute
   appBankingRoute: typeof appBankingRoute
   appBillsRoute: typeof appBillsRoute
@@ -3416,6 +3525,14 @@ export interface RootRouteChildren {
   ApiAdminSeedSqlRoute: typeof ApiAdminSeedSqlRoute
   ApiAdminSetPasswordRoute: typeof ApiAdminSetPasswordRoute
   ApiAdminStatusRoute: typeof ApiAdminStatusRoute
+  ApiAiBriefRoute: typeof ApiAiBriefRoute
+  ApiAiCaptureRoute: typeof ApiAiCaptureRoute
+  ApiAiCashForecastRoute: typeof ApiAiCashForecastRoute
+  ApiAiCloseAuditRoute: typeof ApiAiCloseAuditRoute
+  ApiAiCloseReadinessRoute: typeof ApiAiCloseReadinessRoute
+  ApiAiCollectionEmailRoute: typeof ApiAiCollectionEmailRoute
+  ApiAiExplainReportRoute: typeof ApiAiExplainReportRoute
+  ApiAiStatusRoute: typeof ApiAiStatusRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAuthChangePasswordRoute: typeof ApiAuthChangePasswordRoute
   ApiAuthConnectedAppsRoute: typeof ApiAuthConnectedAppsRouteWithChildren
@@ -3534,6 +3651,13 @@ declare module "@tanstack/react-router" {
       path: "/accounts"
       fullPath: "/accounts"
       preLoaderRoute: typeof appAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/ai": {
+      id: "/ai"
+      path: "/ai"
+      fullPath: "/ai"
+      preLoaderRoute: typeof appAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/apps": {
@@ -4073,6 +4197,62 @@ declare module "@tanstack/react-router" {
       path: "/api/admin/status"
       fullPath: "/api/admin/status"
       preLoaderRoute: typeof ApiAdminStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/brief": {
+      id: "/api/ai/brief"
+      path: "/api/ai/brief"
+      fullPath: "/api/ai/brief"
+      preLoaderRoute: typeof ApiAiBriefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/capture": {
+      id: "/api/ai/capture"
+      path: "/api/ai/capture"
+      fullPath: "/api/ai/capture"
+      preLoaderRoute: typeof ApiAiCaptureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/cash-forecast": {
+      id: "/api/ai/cash-forecast"
+      path: "/api/ai/cash-forecast"
+      fullPath: "/api/ai/cash-forecast"
+      preLoaderRoute: typeof ApiAiCashForecastRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/close-audit": {
+      id: "/api/ai/close-audit"
+      path: "/api/ai/close-audit"
+      fullPath: "/api/ai/close-audit"
+      preLoaderRoute: typeof ApiAiCloseAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/close-readiness": {
+      id: "/api/ai/close-readiness"
+      path: "/api/ai/close-readiness"
+      fullPath: "/api/ai/close-readiness"
+      preLoaderRoute: typeof ApiAiCloseReadinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/collection-email": {
+      id: "/api/ai/collection-email"
+      path: "/api/ai/collection-email"
+      fullPath: "/api/ai/collection-email"
+      preLoaderRoute: typeof ApiAiCollectionEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/explain-report": {
+      id: "/api/ai/explain-report"
+      path: "/api/ai/explain-report"
+      fullPath: "/api/ai/explain-report"
+      preLoaderRoute: typeof ApiAiExplainReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/ai/status": {
+      id: "/api/ai/status"
+      path: "/api/ai/status"
+      fullPath: "/api/ai/status"
+      preLoaderRoute: typeof ApiAiStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/auth/$": {
@@ -6014,6 +6194,7 @@ const rootRouteChildren: RootRouteChildren = {
   appIndexRoute: appIndexRoute,
   appAccountingRoute: appAccountingRoute,
   appAccountsRoute: appAccountsRoute,
+  appAiRoute: appAiRoute,
   appAppsRoute: appAppsRoute,
   appBankingRoute: appBankingRoute,
   appBillsRoute: appBillsRoute,
@@ -6091,6 +6272,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminSeedSqlRoute: ApiAdminSeedSqlRoute,
   ApiAdminSetPasswordRoute: ApiAdminSetPasswordRoute,
   ApiAdminStatusRoute: ApiAdminStatusRoute,
+  ApiAiBriefRoute: ApiAiBriefRoute,
+  ApiAiCaptureRoute: ApiAiCaptureRoute,
+  ApiAiCashForecastRoute: ApiAiCashForecastRoute,
+  ApiAiCloseAuditRoute: ApiAiCloseAuditRoute,
+  ApiAiCloseReadinessRoute: ApiAiCloseReadinessRoute,
+  ApiAiCollectionEmailRoute: ApiAiCollectionEmailRoute,
+  ApiAiExplainReportRoute: ApiAiExplainReportRoute,
+  ApiAiStatusRoute: ApiAiStatusRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAuthChangePasswordRoute: ApiAuthChangePasswordRoute,
   ApiAuthConnectedAppsRoute: ApiAuthConnectedAppsRouteWithChildren,

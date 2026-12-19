@@ -35,11 +35,16 @@ export class ApiError extends Error {
 
 /** The one database Durable Object (single tenant: one deployment = one business). */
 export function databaseStub(): DurableObjectStub<FreshbosDatabaseDO> {
-  const namespace = exports.FreshbosDatabaseDO;
+  // Support both Miniflare/Docker DO bindings (`env.FreshbosDatabaseDO`) and Workers `exports`.
+  const fromEnv = (
+    env as unknown as { FreshbosDatabaseDO?: DurableObjectNamespace<FreshbosDatabaseDO> }
+  )?.FreshbosDatabaseDO;
+  const namespace = fromEnv ?? exports.FreshbosDatabaseDO;
   return namespace.get(namespace.idFromName("primary"));
 }
 
 export function requestMeta(request: Request): RequestMeta {
+  const xff = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return {
     method: request.method,
     url: request.url,
@@ -47,7 +52,7 @@ export function requestMeta(request: Request): RequestMeta {
     authorization: request.headers.get("authorization"),
     userAgent: request.headers.get("user-agent"),
     forwardedProto: request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? null,
-    clientIp: request.headers.get("cf-connecting-ip") ?? "unknown",
+    clientIp: request.headers.get("cf-connecting-ip") ?? xff ?? "unknown",
   };
 }
 

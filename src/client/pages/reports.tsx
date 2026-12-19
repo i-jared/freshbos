@@ -10,10 +10,13 @@ import {
   Minimize2,
   Printer,
   Settings,
+  Sparkles,
   Star,
   X,
 } from "lucide-react";
-import { apiGet } from "../lib/api";
+import type { ReportExplanation } from "../../server/ai/intelligence";
+import { useAgentSession } from "../lib/agent";
+import { apiGet, apiSend, errorMessage } from "../lib/api";
 import { EmptyState, Loading } from "../components/ui";
 import { exportCsv } from "../lib/csv";
 import { isAsOfReport, usesAccountingMethod } from "./reporting/report-modes";
@@ -1096,6 +1099,33 @@ function ReportDetailView() {
   // Paper expansion & menus
   const [expanded, setExpanded] = useState(false);
   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
+  const agent = useAgentSession();
+  const [explaining, setExplaining] = useState(false);
+  const [explanation, setExplanation] = useState<ReportExplanation | null>(null);
+
+  useEffect(() => {
+    setExplanation(null);
+  }, [reportId, appliedStart, appliedEnd, appliedCurrency, appliedMethod, appliedCompare]);
+
+  const handleExplainReport = async () => {
+    setExplaining(true);
+    try {
+      const res = await apiSend<ReportExplanation>("/api/ai/explain-report", "POST", {
+        type: reportId,
+        ...(asOfMode ? { asOf: appliedEnd } : { start: appliedStart, end: appliedEnd }),
+        ...(appliedCurrency ? { currency: appliedCurrency } : {}),
+        ...(hasMethod ? { method: appliedMethod } : {}),
+        ...(appliedCompare ? { compare: appliedCompare } : {}),
+        ...(appliedAccount ? { account: appliedAccount } : {}),
+        tier: "pro",
+      });
+      setExplanation(res);
+    } catch (err) {
+      toast(errorMessage(err, "Could not explain this report with Gemini"), "error");
+    } finally {
+      setExplaining(false);
+    }
+  };
 
   const handlePresetChange = (val: string) => {
     setDraftPreset(val);
@@ -1300,7 +1330,16 @@ function ReportDetailView() {
             {data?.title ?? def.title}
           </h1>
 
-          <div className="actions" style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div className="actions" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <button
+              type="button"
+              className="btn sm ai-obsidian-btn no-print"
+              disabled={explaining || isLoading}
+              onClick={handleExplainReport}
+            >
+              <Sparkles size={14} />
+              {explaining ? "Analyzing with Neon…" : "Explain with Gemini 4"}
+            </button>
             {/* More Actions dropdown */}
             <div style={{ position: "relative" }}>
               <button
@@ -1418,6 +1457,71 @@ function ReportDetailView() {
         <ChevronLeft size={16} />
         <Settings size={18} />
       </button>
+
+      {/* AI Financial Commentary panel (hidden when printing) */}
+      {explanation ? (
+        <section
+          className="ai-report-explainer no-print"
+          style={{ maxWidth: isSheetExpanded ? "100%" : 880, margin: "0 auto 20px" }}
+        >
+          <div className="ai-report-explainer-head">
+            <div>
+              <div className="ai-hub-kicker">
+                <Sparkles size={12} /> AI FINANCIAL COMMENTARY · {explanation.model}
+              </div>
+              <h3>{explanation.headline}</h3>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              {agent ? (
+                <button
+                  type="button"
+                  className="btn sm btn-secondary"
+                  onClick={() =>
+                    agent.ask(
+                      `Follow up on our ${data?.title ?? def.title} (${appliedStart} to ${appliedEnd}): explain the biggest variance drivers in more detail.`,
+                      { openDrawer: true, tier: "pro" },
+                    )
+                  }
+                >
+                  Follow up in Copilot
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => setExplanation(null)}
+                aria-label="Dismiss commentary"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          </div>
+          <p className="ai-report-explainer-summary">{explanation.summary}</p>
+          {explanation.keyDrivers.length > 0 ? (
+            <div className="ai-highlights-grid" style={{ marginTop: 12 }}>
+              {explanation.keyDrivers.map((d, i) => (
+                <div
+                  key={i}
+                  className={`ai-highlight-card is-${d.direction === "up" ? "positive" : d.direction === "down" ? "risk" : "opportunity"}`}
+                >
+                  <div className="ai-highlight-title">{d.label}</div>
+                  <p className="ai-highlight-detail">{d.insight}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {explanation.watchItems.length > 0 ? (
+            <div className="ai-report-watch">
+              <strong>Watch items:</strong> {explanation.watchItems.join(" · ")}
+            </div>
+          ) : null}
+          {explanation.taxAndCashNotes ? (
+            <div className="ai-report-watch">
+              <strong>Tax &amp; cash note:</strong> {explanation.taxAndCashNotes}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {/* Centered White Paper Report Sheet (max-width: 880px, or 100% when Expand is toggled or >6 columns) */}
       <div

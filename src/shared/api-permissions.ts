@@ -205,6 +205,7 @@ export function checkApiEndpointPermission(
     pathname === "/api/notifications" ||
     pathname === "/api/notifications/mark-read" ||
     pathname === "/api/team-members/roles" ||
+    (pathname === "/api/ai/status" && method === "GET") ||
     (pathname === "/api/business-profile" && method === "GET") ||
     (pathname === "/api/businesses" && method === "GET")
   ) {
@@ -331,6 +332,28 @@ export function checkApiEndpointPermission(
 
   if (pathname.startsWith("/api/reports")) {
     if (!perms.modules.reports) return denyModule(perms, "reports", "Financial Reports");
+    return { allowed: true };
+  }
+
+  if (pathname === "/api/ai/collection-email") {
+    if (!perms.modules.invoices) return denyModule(perms, "invoices", "Invoices");
+    return { allowed: true };
+  }
+
+  if (pathname === "/api/ai/capture") {
+    const canCapture =
+      perms.modules.expenses ||
+      perms.modules.invoices ||
+      perms.modules.estimates ||
+      perms.modules.bills ||
+      perms.modules.timeTracking ||
+      perms.modules.accounting;
+    if (!canCapture) return denyModule(perms, "expenses", "AI Quick Capture");
+    return { allowed: true };
+  }
+
+  if (pathname.startsWith("/api/ai/")) {
+    if (!perms.modules.reports) return denyModule(perms, "reports", "AI Financial Intelligence");
     return { allowed: true };
   }
 

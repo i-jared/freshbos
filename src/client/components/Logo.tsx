@@ -1,30 +1,43 @@
 import { APP_NAME } from "../../shared/app-info";
 
 /**
- * Freshbos logo mark: a stacked-ledger glyph (three offset bars over a rounded tile).
- * Original artwork; keep in sync with public/favicon.svg.
+ * Engraved concentric seal mark styled in the archival folio aesthetic
+ * (outer/inner rings framing a balanced double-entry ledger emblem).
+ * Keep in sync with public/favicon.svg.
  */
 export function LogoMark({ size = 28, title = APP_NAME }: { size?: number; title?: string }) {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} role="img" aria-label={title}>
-      <rect width="32" height="32" rx="8" fill="#0f766e" />
-      <rect x="8" y="8" width="16" height="4" rx="2" fill="#ffffff" />
-      <rect x="8" y="14" width="11" height="4" rx="2" fill="#ffffff" />
-      <rect x="8" y="20" width="6" height="4" rx="2" fill="#99f6e4" />
+    <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label={title}>
+      <circle cx="32" cy="32" r="30" fill="#141311" />
+      <circle cx="32" cy="32" r="26.5" fill="none" stroke="#d6b87c" strokeWidth="1.6" />
+      <circle
+        cx="32"
+        cy="32"
+        r="22.5"
+        fill="none"
+        stroke="#d6b87c"
+        strokeWidth="0.9"
+        opacity="0.7"
+      />
+      <path
+        d="M21 20h22v2.4H24.2v8.2H39v2.4H24.2v11H21V20zm12.5 18.8h9.5v2.4h-9.5v-2.4zm0 4.6h9.5V45h-9.5v-1.6z"
+        fill="#f5f2ea"
+      />
     </svg>
   );
 }
 
 export function Logo({ size = 28, light = false }: { size?: number; light?: boolean }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
       <LogoMark size={size} />
       <span
         style={{
-          fontWeight: 800,
-          fontSize: Math.round(size * 0.68),
-          letterSpacing: "-0.02em",
-          color: light ? "#ffffff" : "var(--text)",
+          fontFamily: "var(--serif)",
+          fontWeight: 400,
+          fontSize: Math.round(size * 0.72),
+          letterSpacing: "0.01em",
+          color: light ? "var(--on-dark)" : "var(--ink)",
         }}
       >
         {APP_NAME}

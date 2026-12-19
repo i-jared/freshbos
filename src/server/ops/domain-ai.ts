@@ -22,6 +22,7 @@ import {
   WORKERS_AI_LOCAL_MESSAGE,
   workersAiProblem,
 } from "../ai/decider";
+import { getVertexSummary, vertexProblem } from "../ai/vertex";
 import { requireAllExpenses } from "./record-scope";
 import { defineOp, OpError } from "./types";
 import type { OpContext } from "./types";
@@ -63,6 +64,8 @@ export const status = defineOp({
       workersAiAvailable: workersAiProblem() === null,
       /** Why Workers AI can't be used here (no binding, or local dev without remote bindings). */
       workersAiProblem: workersAiProblem(),
+      vertex: getVertexSummary(),
+      vertexAvailable: vertexProblem() === null,
     };
   },
 });

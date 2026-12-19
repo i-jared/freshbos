@@ -39,7 +39,12 @@ export type ExecuteDeps = {
   databaseSize?: () => number;
 };
 
-function isHttps(meta: RequestMeta, appUrl: string | null): boolean {
+function isHttps(
+  meta: RequestMeta,
+  appUrl: string | null,
+  vars?: Record<string, unknown>,
+): boolean {
+  if (String(vars?.SECURE_COOKIE ?? "").toLowerCase() === "true") return true;
   if (appUrl?.startsWith("https://")) return true;
   try {
     if (new URL(meta.url).protocol === "https:") return true;
@@ -124,7 +129,7 @@ export async function executeOp(
   try {
     const pathname = new URL(meta.url).pathname;
     const cookieFor = (value: string, maxAgeSeconds: number) =>
-      `${SESSION_COOKIE_NAME}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${isHttps(meta, services.env.appUrl) ? "; Secure" : ""}`;
+      `${SESSION_COOKIE_NAME}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${isHttps(meta, services.env.appUrl, services.env.vars) ? "; Secure" : ""}`;
     // Better Auth's session cookie: the token signed with its secret.
     const setSessionCookie = (token: string) =>
       headers.push([

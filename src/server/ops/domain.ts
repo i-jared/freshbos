@@ -4,6 +4,7 @@
  */
 import * as activity from "./domain-activity";
 import * as ai from "./domain-ai";
+import * as aiNative from "./domain-ai-native";
 import * as banking from "./domain-banking";
 import * as attachments from "./document-attachments";
 import * as expenses from "./domain-expenses";
@@ -147,4 +148,14 @@ export const domainOps = {
   "expenses.ai.test": ai.test,
   "expenses.ai.suggestions": ai.suggestions,
   "expenses.ai.decide": ai.decideSuggestion,
+
+  "ai.status": aiNative.aiStatus,
+  "ai.closeReadiness": aiNative.closeReadiness,
+  "ai.cashForecast": aiNative.cashForecast,
+  "ai.brief.get": aiNative.getBrief,
+  "ai.brief.generate": aiNative.createBrief,
+  "ai.closeAudit": aiNative.closeAudit,
+  "ai.explainReport": aiNative.explainReport,
+  "ai.capture": aiNative.capture,
+  "ai.collectionEmail": aiNative.collectionEmail,
 } as const;

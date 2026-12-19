@@ -60,6 +60,18 @@ export type FreshbosVars = {
   SENTRY_SAMPLE_RATE?: string;
   /** Share of requests traced, 0 to 1 (default 0: tracing off). */
   SENTRY_TRACES_SAMPLE_RATE?: string;
+  /** Google Cloud Vertex AI configuration (for Gemini 4 Helium & Neon inference). */
+  GOOGLE_VERTEX_PROJECT?: string;
+  GOOGLE_VERTEX_LOCATION?: string;
+  GOOGLE_CLIENT_EMAIL?: string;
+  GOOGLE_PRIVATE_KEY?: string;
+  GOOGLE_PRIVATE_KEY_ID?: string;
+  /** Fast Gemini model id (default: gemini-helium). */
+  AI_FAST_MODEL?: string;
+  /** Deep reasoning Gemini model id (default: gemini-4-neon). */
+  AI_PRO_MODEL?: string;
+  /** Set "true" when reverse-proxied behind HTTPS so session cookies always set Secure. */
+  SECURE_COOKIE?: string;
 };
 
 declare global {
@@ -145,6 +157,14 @@ const VarsSchema = z.object({
   ),
   SENTRY_SAMPLE_RATE: sampleRate("SENTRY_SAMPLE_RATE"),
   SENTRY_TRACES_SAMPLE_RATE: sampleRate("SENTRY_TRACES_SAMPLE_RATE"),
+  GOOGLE_VERTEX_PROJECT: optionalString,
+  GOOGLE_VERTEX_LOCATION: optionalString,
+  GOOGLE_CLIENT_EMAIL: optionalString,
+  GOOGLE_PRIVATE_KEY: optionalString,
+  GOOGLE_PRIVATE_KEY_ID: optionalString,
+  AI_FAST_MODEL: optionalString,
+  AI_PRO_MODEL: optionalString,
+  SECURE_COOKIE: optionalString,
 });
 
 export type RuntimeConfig = {
