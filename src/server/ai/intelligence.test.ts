@@ -88,6 +88,12 @@ describe("AI-native accounting intelligence", () => {
     expect(close.checks.some((c) => c.id === "overdue_receivables" && c.count === 1)).toBe(true);
     expect(close.topOverdueInvoices[0]?.invoiceNumber).toBe("000101");
 
+    // The trial balance row is [account type, debit, credit]. Reading the type column as the debit
+    // total reported every balanced ledger as out of balance.
+    expect(close.checks.find((c) => c.id === "trial_balance_check")?.severity).toBe("pass");
+    // Amounts in a check read as money.
+    expect(close.checks.find((c) => c.id === "overdue_receivables")?.amount).toBe("$2,500.00");
+
     const forecast = computeCashForecast({ db: app.db, sqlite: app.sqlite }, 13, "USD");
     expect(forecast.weeks).toHaveLength(13);
     expect(forecast.overdueCollectible).toBe(2500);

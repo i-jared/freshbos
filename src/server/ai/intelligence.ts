@@ -266,7 +266,18 @@ function parseReportCellNumber(cell: string | number | undefined): number {
 function formatMoneyStr(amount: number, currency: string): string {
   const decimals = currencyDecimals(currency);
   const minor = parseMinor(round2(amount), decimals);
-  return `${formatMinor(minor, decimals)} ${currency}`;
+  const plain = formatMinor(minor, decimals);
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(Number(plain));
+  } catch {
+    // Not an ISO 4217 code Intl knows: fall back to the plain amount and code.
+    return `${plain} ${currency}`;
+  }
 }
 
 /** Pulls exact headline KPIs from live ledger reports + accounts. */
@@ -555,11 +566,11 @@ export function computeCloseReadiness(deps: Deps, currencyOverride?: string): Cl
     penalty += Math.min(10, 2 + missingReceipts.length);
     checks.push({
       id: "missing_receipts",
-      title: "Receipts missing (>= 75)",
+      title: "Receipts missing on larger expenses",
       severity: "warn",
       count: missingReceipts.length,
       amount: formatMoneyStr(missingReceiptsTotal, currency),
-      summary: `${missingReceipts.length} expense${missingReceipts.length === 1 ? "" : "s"} of 75+ (${formatMoneyStr(missingReceiptsTotal, currency)}) have no receipt attached for audit substantiation.`,
+      summary: `${missingReceipts.length} expense${missingReceipts.length === 1 ? "" : "s"} of 75 or more (${formatMoneyStr(missingReceiptsTotal, currency)}) have no receipt attached.`,
       href: "/expenses",
       actionLabel: "Attach receipts",
     });
@@ -605,7 +616,7 @@ export function computeCloseReadiness(deps: Deps, currencyOverride?: string): Cl
       severity: "action",
       count: overdueInvoices.length,
       amount: formatMoneyStr(metrics.overdueReceivable, currency),
-      summary: `${overdueInvoices.length} invoice${overdueInvoices.length === 1 ? "" : "s"} past due totaling ${formatMoneyStr(metrics.overdueReceivable, currency)} — draft AI collection follow-ups.`,
+      summary: `${overdueInvoices.length} invoice${overdueInvoices.length === 1 ? "" : "s"} past due, totaling ${formatMoneyStr(metrics.overdueReceivable, currency)}.`,
       href: "/invoices",
       actionLabel: "Follow up",
     });
@@ -665,7 +676,7 @@ export function computeCloseReadiness(deps: Deps, currencyOverride?: string): Cl
     penalty += Math.min(6, 2 + staleDrafts.length);
     checks.push({
       id: "stale_draft_invoices",
-      title: "Unsent draft invoices (> 7 days)",
+      title: "Draft invoices waiting over a week",
       severity: "warn",
       count: staleDrafts.length,
       amount: formatMoneyStr(staleTotal, currency),
@@ -697,8 +708,9 @@ export function computeCloseReadiness(deps: Deps, currencyOverride?: string): Cl
   const totalRow = [...tb.rows]
     .reverse()
     .find((r) => r.kind === "total" || /^total/i.test(r.label));
-  const debitTotal = totalRow ? parseReportCellNumber(totalRow.cells[0]) : 0;
-  const creditTotal = totalRow ? parseReportCellNumber(totalRow.cells[1]) : 0;
+  // Trial balance cells are [account type, debit, credit].
+  const debitTotal = totalRow ? parseReportCellNumber(totalRow.cells[1]) : 0;
+  const creditTotal = totalRow ? parseReportCellNumber(totalRow.cells[2]) : 0;
   const imbalance = round2(Math.abs(debitTotal - creditTotal));
   if (imbalance > 0.01) {
     penalty += 25;
