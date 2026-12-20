@@ -142,7 +142,7 @@ describe("MCP server (/api/mcp)", () => {
       result: {
         protocolVersion: "2025-03-26",
         capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: "freshbos", version: APP_VERSION },
+        serverInfo: { name: "lit-accounting", title: "LIT Accounting", version: APP_VERSION },
       },
     });
 

@@ -26,9 +26,7 @@ export const Route = createFileRoute("/api/import/freshbooks/callback")({
         else
           target.searchParams.set(
             "error",
-            result.status === 401
-              ? "Sign in to Freshbos, then connect FreshBooks again."
-              : result.error,
+            result.status === 401 ? "Sign in, then connect FreshBooks again." : result.error,
           );
         const headers = new Headers({ Location: `${target.pathname}${target.search}` });
         for (const [name, value] of result.headers) headers.append(name, value);

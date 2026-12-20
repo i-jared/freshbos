@@ -1,10 +1,8 @@
 /* ==========================================================================
    Lambert Institute design system
    --------------------------------------------------------------------------
-   Paper and ink carry the books. Baskervville sets every heading and headline
-   figure, IBM Plex Sans sets the interface, and IBM Plex Mono is the machine's
-   voice: it appears only where the ledger assistant speaks (lambert-ai.css).
-   Tables stay white with tabular figures and semantic status colours.
+   The shared type, palette and settings styles in lit/system.css and the
+   accounting adaptations in accounting.css complete this base theme.
    This file layers over styles.css, which holds layout and structure.
    ========================================================================== */
 

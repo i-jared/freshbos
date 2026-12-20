@@ -1,0 +1,389 @@
+/* Shared by the three LIT apps. Fonts are local, including on private installations. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-4.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  --sans: "Atkinson Hyperlegible Next", Arial, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  --figures: "IBM Plex Sans", Arial, sans-serif;
+  --ink: #1c1b17;
+  --muted: #534f48;
+  --faint: #645f56;
+  --paper: #f5f2ea;
+  --canvas: #fffefa;
+  --wash: #f3f1eb;
+  --rule: #dcd8cf;
+  --rule-strong: #858178;
+  --rubric: #8e2a1c;
+  --selected: #ebddd3;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --gutter: clamp(22px, 3.7vw, 64px);
+  --masthead-height: 74px;
+  --title-size: clamp(2.1rem, 3.45vw, 3.125rem);
+  font: 400 100%/1.45 var(--sans);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: auto;
+}
+body {
+  font: 400 1rem/1.45 var(--sans);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: auto;
+}
+:root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus, #8e2a1c);
+  outline-offset: 2px;
+}
+:is(.agent, .agent-drawer, .plate, .askbar) {
+  --focus: #39ff88;
+}
+body :is(.btn, .btn-primary, .btn-secondary, .btn-green):not(.ui-paper-sheet *) {
+  border-radius: var(--radius);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.3;
+  min-height: 38px;
+}
+body .btn:is(.sm, .btn-sm) {
+  font-size: 0.875rem;
+  min-height: 32px;
+}
+body
+  :is(.btn.primary, .btn-primary, .btn-green, .lit-action.primary):not(
+    .ui-paper-sheet *,
+    .agent *,
+    .agent-drawer *
+  ) {
+  color: white;
+  background: var(--rubric);
+  border-color: var(--rubric);
+  min-height: 40px;
+}
+body
+  :is(.btn.primary, .btn-primary, .btn-green, .lit-action.primary):hover:not(
+    :disabled,
+    .ui-paper-sheet *,
+    .agent *,
+    .agent-drawer *
+  ) {
+  color: white;
+  background: #722117;
+  border-color: #722117;
+}
+body :is(.input, .select, .textarea):not(.ui-paper-sheet *, .agent *, .agent-drawer *) {
+  font-size: 1rem;
+  color: var(--ink);
+  border-radius: var(--radius);
+}
+body :is(.input, .textarea)::placeholder,
+.lit-fields input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+body :is(.field-label, .field label, .item-note, .heading-note, .title-note, .cell-sub, .menu-sub) {
+  font-size: 0.9375rem;
+  line-height: 1.42;
+}
+body :is(.item-note, .cell-sub, .menu-sub) {
+  font-size: 0.875rem;
+}
+body :is(.menu-item, .account-menu button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 450 1rem/1.4 var(--sans);
+  min-height: 40px;
+}
+body :is(.menu, .account-menu) {
+  background: var(--canvas);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 8px 26px #1c1b171a;
+  max-width: min(320px, 90vw);
+}
+body :is(.menu-name, .menu-sub, .account-menu-head) {
+  overflow-wrap: anywhere;
+}
+.lit-settings {
+  width: 100%;
+  max-width: 1080px;
+  min-width: 0;
+  padding-bottom: 48px;
+  container: settings/inline-size;
+}
+.lit-settings-head {
+  margin-bottom: 26px;
+}
+.lit-settings .lit-settings-head h1,
+body .title {
+  color: var(--ink);
+  font: 500 var(--title-size)/1.1 var(--serif);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.lit-settings-head nav {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  border-bottom: 1px solid var(--rule);
+}
+.lit-settings-head nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 10px 0;
+  font: 500 1rem/1.4 var(--sans);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.lit-settings-head nav a:hover {
+  color: var(--rubric);
+}
+.lit-settings-head nav a[aria-current] {
+  color: var(--rubric);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.lit-settings :is(.lit-setting, .settings .section.split) {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(190px, 29%) minmax(0, 1fr);
+  gap: clamp(20px, 4cqi, 56px);
+  padding: 8px 0 32px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.lit-settings :is(.lit-setting, .settings .section.split) + :is(.lit-setting, .section.split) {
+  padding-top: 32px;
+}
+.lit-settings .lit-setting h2,
+.lit-settings .settings .heading {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font: 500 1.5rem/1.2 var(--serif);
+  letter-spacing: -0.01em;
+}
+.lit-setting p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.lit-setting strong {
+  font-weight: 600;
+}
+.lit-fields,
+.lit-fields fieldset,
+.lit-secret {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.lit-fields {
+  max-width: 660px;
+}
+.lit-fields fieldset,
+.lit-settings .form-grid {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.lit-fields label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font: 550 0.9375rem/1.4 var(--sans);
+  min-width: 0;
+}
+.lit-fields :is(input:not([type="checkbox"]), select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 7px 12px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font: 400 1rem/1.4 var(--sans);
+}
+.lit-fields label.lit-check {
+  display: flex;
+  align-items: center;
+  align-self: end;
+  min-height: 42px;
+}
+.lit-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rubric);
+}
+.lit-pair,
+.lit-key-entry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.lit-key-entry {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+.lit-action {
+  display: inline-flex;
+  gap: 7px;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  color: var(--ink);
+  font: 550 0.9375rem/1.3 var(--sans);
+  cursor: pointer;
+}
+.lit-action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.lit-action:hover {
+  background: var(--wash);
+  border-color: var(--ink);
+}
+.lit-actions,
+.lit-key,
+.lit-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lit-key {
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+.lit-key:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.lit-key code {
+  font: 400 0.875rem var(--mono);
+  color: var(--muted);
+}
+.lit-fields [role="status"]:empty {
+  display: none;
+}
+.lit-fields [role="status"] {
+  color: #205941;
+}
+.lit-settings [role="alert"] {
+  color: var(--rubric);
+}
+.lit-fields details {
+  min-width: 0;
+}
+.lit-fields summary {
+  cursor: pointer;
+  color: var(--rubric);
+  font-weight: 550;
+  width: fit-content;
+  padding-block: 5px;
+}
+.lit-fields details[open] > :not(summary) {
+  margin-top: 10px;
+}
+.lit-secret {
+  background: #e2f1e7;
+  padding: 16px;
+  border-radius: var(--radius);
+}
+.lit-copy {
+  align-items: flex-start;
+  background: var(--wash);
+  padding: 10px;
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.lit-copy pre {
+  flex: 1 1 min(13rem, 100%);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 7px 2px;
+  color: var(--ink);
+  user-select: all;
+  font: 400 0.875rem/1.6 var(--mono);
+}
+.lit-copy code {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+.lit-copy .lit-action {
+  min-height: 36px;
+  padding: 5px 10px;
+}
+@container settings (max-width:760px) {
+  .lit-settings :is(.lit-setting, .settings .section.split) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .lit-fields {
+    max-width: none;
+  }
+}
+@container settings (max-width:520px) {
+  .lit-pair,
+  .lit-key-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lit-settings-head nav {
+    gap: 0 16px;
+    margin-top: 16px;
+  }
+  .lit-settings-head nav a {
+    font-size: 0.9375rem;
+  }
+  .lit-settings-head nav a svg {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --gutter: 16px;
+    --masthead-height: 62px;
+  }
+}
+
+@container settings (max-width:340px) {
+  .lit-settings-head nav {
+    gap: 0 10px;
+    justify-content: space-between;
+  }
+  .lit-settings-head nav a {
+    font-size: 0.875rem;
+  }
+}

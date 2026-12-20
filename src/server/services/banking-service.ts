@@ -2623,7 +2623,8 @@ export async function createPlaidLinkToken(
   const data = await plaidPost(baseUrl, "/link/token/create", {
     client_id: clientId,
     secret,
-    user: { client_user_id: `${slugify(APP_NAME)}-${defaults.businessSourceId ?? "business"}` },
+    // Plaid needs the original user ID even when the display name changes.
+    user: { client_user_id: `freshbos-${defaults.businessSourceId ?? "business"}` },
     client_name: defaults.businessName || APP_NAME,
     // Update mode takes the existing login's access token instead of products.
     ...(accessToken ? { access_token: accessToken } : { products: ["transactions"] }),

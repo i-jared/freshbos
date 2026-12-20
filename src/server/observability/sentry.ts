@@ -8,6 +8,7 @@
  * Each event is tagged with the runtime, the API route pattern and the op name, and scrubbed by
  * scrubEvent() (src/shared/error-scrub.ts) before it leaves.
  */
+import { APP_NAME } from "../../shared/app-info";
 import * as Sentry from "@sentry/cloudflare";
 import type { CloudflareOptions, ExhaustiveDataCollection } from "@sentry/cloudflare";
 import { SAFE_HEADERS, scrubBreadcrumb, scrubEvent, scrubSpan } from "../../shared/error-scrub";
@@ -108,7 +109,9 @@ export async function sendTestError(): Promise<string | null> {
   if (!Sentry.isEnabled()) return null;
   const eventId = Sentry.captureException(
     // A new message each time, so the SDK never drops a repeat as a duplicate.
-    new Error(`Freshbos test error (server, ${new Date().toISOString()}). Error tracking works.`),
+    new Error(
+      `${APP_NAME} test error (server, ${new Date().toISOString()}). Error tracking works.`,
+    ),
     { tags: { test: "true" } },
   );
   await Sentry.flush(5000);

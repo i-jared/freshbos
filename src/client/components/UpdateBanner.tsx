@@ -6,7 +6,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpCircle, X } from "lucide-react";
-import { APP_NAME } from "../../shared/app-info";
 import { apiGet } from "../lib/api";
 
 type UpdateInfo = {
@@ -51,10 +50,8 @@ export function UpdateBanner({ role }: { role: string | undefined }) {
     <div className="update-banner" role="status">
       <ArrowUpCircle size={16} aria-hidden="true" />
       <span>
-        <strong>
-          {APP_NAME} {latest.version}
-        </strong>{" "}
-        is available. You have {data.current.version}.
+        Upstream release <strong>{latest.version}</strong> is available. Your version is{" "}
+        {data.current.version}.
       </span>
       <a href={latest.url} target="_blank" rel="noopener noreferrer">
         What&apos;s new

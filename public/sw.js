@@ -1,5 +1,5 @@
 /*
- * Freshbos service worker: makes the app installable, keeps the app shell (HTML, scripts, styles,
+ * LIT Accounting service worker: makes the app installable, keeps the app shell (HTML, scripts, styles,
  * icons) for offline starts, and shows push notifications (src/server/notifications/push.ts).
  *
  * It caches the app shell ONLY. API responses (/api/*), public client links (/view/*, /portal/*),
@@ -7,8 +7,14 @@
  * always go to the network. Registered as /sw.js?v=<build>, so each deploy gets a fresh cache.
  */
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
-const CACHE = `freshbos-shell-${VERSION}`;
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png"];
+const CACHE = `freshbos-shell-lit-${VERSION}`;
+const SHELL = [
+  "/",
+  "/manifest.webmanifest",
+  "/favicon.svg?v=lit",
+  "/seal.svg",
+  "/icons/icon-192.png",
+];
 
 /** Paths whose responses may hold business data: never cached, never served from cache. */
 const NEVER_CACHE = /^\/(api|view|portal|pay|files|oauth|\.well-known)(\/|$)/;
@@ -44,6 +50,7 @@ function isStaticAsset(url) {
     url.pathname.startsWith("/assets/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname === "/favicon.svg" ||
+    url.pathname === "/seal.svg" ||
     url.pathname === "/manifest.webmanifest"
   );
 }
@@ -91,7 +98,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
-  const title = typeof data.title === "string" && data.title ? data.title : "Freshbos";
+  const title = typeof data.title === "string" && data.title ? data.title : "LIT Accounting";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === "string" ? data.body : "",

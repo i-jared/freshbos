@@ -1,5 +1,5 @@
-// Browser tab titles: "Invoices · Freshbos", "Invoice 0042 · Freshbos" (pages may set a more specific
-// title with usePageTitle), "Profit and Loss · Freshbos".
+// Browser tab titles: "Invoices · LIT Accounting", "Invoice 0042 · LIT Accounting" (pages may set a more specific
+// title with usePageTitle), "Profit and Loss · LIT Accounting".
 import { useEffect } from "react";
 import { APP_NAME } from "../../shared/app-info";
 
@@ -60,10 +60,10 @@ const SETTINGS_SECTIONS: Record<string, string> = {
   "recurring-templates": "Recurring Templates",
   expenses: "Expenses",
   accounting: "Accounting",
-  profile: "Profile",
+  profile: "Profile & security",
   import: "Import",
   ai: "AI",
-  mcp: "AI Assistants",
+  mcp: "API & MCP",
 };
 
 const titleCase = (slug: string) =>
@@ -91,7 +91,7 @@ export function formatPageTitle(title: string): string {
   return t ? `${t} · ${APP_NAME}` : APP_NAME;
 }
 
-/** Sets the tab title while the calling component is mounted ("Invoice 0042 · Freshbos"). */
+/** Sets the tab title while the calling component is mounted ("Invoice 0042 · LIT Accounting"). */
 export function usePageTitle(title: string | null | undefined) {
   useEffect(() => {
     if (!title) return;

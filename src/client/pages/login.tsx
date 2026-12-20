@@ -14,8 +14,8 @@ export function AuthLayout({ children, wide = false }: { children: ReactNode; wi
           <LogoMark size={52} />
           <span className="lockup-divider" aria-hidden="true" />
           <span className="lockup-text">
-            <span className="auth-brand-name">{APP_NAME}</span>
-            <span className="auth-brand-kind">Ledger</span>
+            <span className="auth-brand-name">Lambert Institute</span>
+            <span className="auth-brand-kind">{APP_NAME}</span>
           </span>
         </div>
         {children}

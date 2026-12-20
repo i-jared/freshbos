@@ -152,7 +152,7 @@ function validatePlan(sqlite: SqliteDatabase, plan: RestorePlan): void {
   if (problems.length)
     throw new OpError(
       400,
-      `This backup can't be restored here (nothing was changed): ${problems.slice(0, 10).join("; ")}${problems.length > 10 ? `; and ${problems.length - 10} more` : ""}. If it comes from a newer Freshbos, update this one first.`,
+      `This backup can't be restored here (nothing was changed): ${problems.slice(0, 10).join("; ")}${problems.length > 10 ? `; and ${problems.length - 10} more` : ""}. If the backup comes from a newer version, update this installation first.`,
       { problems },
     );
 }

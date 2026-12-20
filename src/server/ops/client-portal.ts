@@ -793,11 +793,7 @@ export async function emailClientSignInLink(
     throw new OpError(400, `Add an email address to this client before sending ${opts.what}.`);
   if (!isEmailConfigured(ctx.db)) throw new EmailNotConfiguredError(ctx.db);
   const base = emailLinkBase(ctx.env, ctx.request, false);
-  if (!base)
-    throw new OpError(
-      503,
-      "Set APP_URL first: the email links to your Freshbos address, and it isn't known yet.",
-    );
+  if (!base) throw new OpError(503, `Set APP_URL first so the email can link to ${APP_NAME}.`);
   const config = resolveEmailTransportConfig(ctx.db);
   const transport = createEmailTransport(config);
   if (!transport || !config.from) throw new EmailNotConfiguredError(ctx.db);

@@ -2,6 +2,7 @@
  * Installable app (PWA) and Web Push in the browser: registers public/sw.js and subscribes this
  * device to push notifications (Your account → Push notifications).
  */
+import { APP_NAME } from "../../shared/app-info";
 import { APP_COMMIT } from "../../shared/version";
 
 /** Registers the service worker once the page has loaded. Safe to call more than once. */
@@ -115,7 +116,7 @@ export function deviceLabel(): string {
             : /Linux/.test(ua)
               ? "Linux"
               : "";
-  return `${isStandalone() ? "Freshbos app" : browser}${os ? ` on ${os}` : ""}`;
+  return `${isStandalone() ? `${APP_NAME} app` : browser}${os ? ` on ${os}` : ""}`;
 }
 
 /** A phone or tablet (touch first): offer the camera for receipts. */

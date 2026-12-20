@@ -171,7 +171,7 @@ export function RefundPaymentModal({
       if (refundOutcomeUnknown(err)) {
         // Keep the id: sending this refund again returns the first one if it was made.
         toast(
-          `Freshbos couldn't confirm the refund with ${gateway}. Check the refunds below before trying again: trying again here won't refund twice.`,
+          `We couldn't confirm the refund with ${gateway}. Check the refunds below before retrying. Retrying here won't refund twice.`,
           "error",
         );
         setInfo(null);

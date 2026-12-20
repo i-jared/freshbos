@@ -9,6 +9,8 @@ import { ToastProvider } from "../client/components/toast";
 import { startErrorTracking } from "../client/lib/error-tracking";
 import { registerServiceWorker } from "../client/lib/pwa";
 import { clearLegacyAuthStorage } from "../client/lib/session";
+import systemCss from "../client/lit/system.css?url";
+import accountingCss from "../client/styles/accounting.css?url";
 import appCss from "../client/styles.css?url";
 import lambertAiCss from "../client/styles/lambert-ai.css?url";
 import lambertThemeCss from "../client/styles/lambert-theme.css?url";
@@ -38,15 +40,18 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: APP_NAME },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "application-name", content: APP_NAME },
       { title: APP_NAME },
     ],
     links: [
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg?v=lit" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: lambertThemeCss },
       { rel: "stylesheet", href: lambertAiCss },
+      { rel: "stylesheet", href: systemCss },
+      { rel: "stylesheet", href: accountingCss },
     ],
   }),
   shellComponent: RootDocument,

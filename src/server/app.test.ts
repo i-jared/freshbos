@@ -23,7 +23,7 @@ describe("first-run setup and sessions", () => {
   it("reports needsSetup on an empty database and refuses API access without a session", async () => {
     t = createTestApp();
     const status = await t.request("GET", "/api/setup/status");
-    expect(status.json).toMatchObject({ needsSetup: true, appName: "Freshbos" });
+    expect(status.json).toMatchObject({ needsSetup: true, appName: "LIT Accounting" });
     const session = await t.request("GET", "/api/auth/session");
     expect(session.json).toMatchObject({ authenticated: false, user: null, needsSetup: true });
     for (const path of [

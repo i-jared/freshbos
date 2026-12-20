@@ -1,3 +1,4 @@
+import { APP_SLUG } from "../../shared/app-info";
 import { useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -725,7 +726,7 @@ export function ItemsPage() {
   const handleExportCsv = () => {
     if (tab === "items") {
       exportCsv(
-        "freshbos-items",
+        `${APP_SLUG}-items`,
         allItems.map((r) => {
           const info = extractItem(r);
           return {
@@ -742,7 +743,7 @@ export function ItemsPage() {
       toast(`Exported ${allItems.length} items to CSV`, "success");
     } else {
       exportCsv(
-        "freshbos-services",
+        `${APP_SLUG}-services`,
         allServices.map((s) => {
           const info = extractService(s);
           return {
@@ -1410,7 +1411,7 @@ function ImportItemsCsvModal({
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = "freshbos-items-template.csv";
+                a.download = `${APP_SLUG}-items-template.csv`;
                 a.click();
                 URL.revokeObjectURL(url);
               }}

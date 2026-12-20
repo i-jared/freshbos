@@ -8,7 +8,7 @@
  * the target is touched) and sends them to /api/admin/restore, which binds them as parameters.
  */
 
-import { FEEDBACK_URL } from "../../shared/app-info";
+import { APP_NAME, FEEDBACK_URL } from "../../shared/app-info";
 
 /**
  * Not backed up, cleared by a restore (in this order, for foreign keys): Better Auth sessions and
@@ -112,7 +112,7 @@ export async function* backupSqlLines(
   stats.fileKeys = [];
   stats.databaseFileKeys = new Set();
   const tables = sortTablesForRestore(listing.tables);
-  yield `-- Freshbos backup of ${options.source} at ${listing.exportedAt}\n`;
+  yield `-- ${APP_NAME} backup of ${options.source} at ${listing.exportedAt}\n`;
   yield "-- Restore with: pnpm run restore --file <this file>\n";
   // Clear every table first (children before parents), then insert.
   for (const t of [...tables].reverse()) yield `DELETE FROM ${ident(t.name)};\n`;
@@ -325,7 +325,9 @@ export function parseBackupSql(text: string): ParsedBackup {
   // The backup's tables: every table it clears (in restore order) and every table it fills.
   const names = [...new Set([...[...deleted].reverse(), ...tables.keys()])];
   if (!names.length)
-    throw new BackupFormatError("The file has no tables: is it a Freshbos backup?");
+    throw new BackupFormatError(
+      `The file has no tables. Choose a database backup from ${APP_NAME}.`,
+    );
   return {
     tables: sortTablesForRestore(
       names.map((name) => {

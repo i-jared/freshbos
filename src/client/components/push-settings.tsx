@@ -3,6 +3,7 @@
  * other devices that get them, remove one, and send a test push. The events are the owner
  * notifications in Settings → Notifications (src/server/notifications/push.ts).
  */
+import { APP_NAME } from "../../shared/app-info";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiSend, errorMessage } from "../lib/api";
@@ -29,8 +30,7 @@ const STATUS_KEY = ["push-status"] as const;
 const UNSUPPORTED: Record<string, string> = {
   unsupported: "This browser can't get push notifications.",
   insecure: "Push notifications need the app to be opened over https.",
-  "ios-not-installed":
-    "On iPhone and iPad, add Freshbos to your Home Screen first (Share → Add to Home Screen), then open it from there and turn notifications on.",
+  "ios-not-installed": `On iPhone and iPad, add ${APP_NAME} to your Home Screen first (Share → Add to Home Screen), then open it from there and turn notifications on.`,
 };
 
 export function PushSettings() {

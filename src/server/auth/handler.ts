@@ -269,7 +269,7 @@ async function explainOriginError(response: Response, origin: string): Promise<R
   return new Response(
     JSON.stringify({
       code: "MISSING_OR_NULL_ORIGIN",
-      message: `This endpoint checks where the request comes from, like a browser does: send the header "Origin: ${origin}". Scripts and integrations should use a personal access token (Settings → AI Assistants) with the REST API instead of a signed-in session.`,
+      message: `This endpoint checks where the request comes from, like a browser does: send the header "Origin: ${origin}". Scripts and integrations should use a personal access token (Settings → API & MCP) with the REST API instead of a signed-in session.`,
     }),
     { status: 403, statusText: response.statusText, headers },
   );

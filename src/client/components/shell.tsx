@@ -1,11 +1,26 @@
+import { sections } from "../lit/Settings";
+import { settingsPaths } from "./SettingsNavigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { PushSettings } from "./push-settings";
-import { TwoFactorSettings } from "./two-factor-settings";
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { formatPageTitle, titleForPath } from "../lib/page-title";
 import { Link, Outlet, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Search,
+  House,
+  Sparkles,
+  Users,
+  FileText,
+  Receipt,
+  CreditCard,
+  Wallet,
+  Folder,
+  Clock,
+  ChartColumn,
+  Blocks,
+  Contact,
+  Package,
+  Landmark,
   Bell,
   BookOpen,
   CheckCheck,
@@ -17,7 +32,6 @@ import {
   MessageSquare,
   Settings,
   Timer,
-  User,
   X,
 } from "lucide-react";
 import { APP_NAME, FEEDBACK_URL, REPO_URL } from "../../shared/app-info";
@@ -25,6 +39,7 @@ import { APP_COMMIT, APP_VERSION } from "../../shared/version";
 import { UpdateBanner } from "./UpdateBanner";
 import { useToast } from "./toast";
 import { FloatingTimer, openFloatingTimer } from "./kit/FloatingTimer";
+import { LitSeal } from "./LitSeal";
 import { LogoMark } from "./Logo";
 import { AiCommandPalette } from "./AiCommandPalette";
 import { AiCopilotDrawer, askPlaceholderForPath } from "./AiCopilotDrawer";
@@ -32,8 +47,7 @@ import { NoAccessScreen } from "./route-status";
 import { AgentProvider, useAgentSession } from "../lib/agent";
 import { ApiError, apiGet, apiSend, errorMessage } from "../lib/api";
 import { useBusinessProfile } from "../lib/business";
-import { timezoneOptions } from "../lib/locale-options";
-import { MIN_PASSWORD_LENGTH, passwordProblem, useSession } from "../lib/session";
+import { useSession } from "../lib/session";
 import type { SessionHandle, SessionPermissions, SessionUser } from "../lib/session";
 import { LoginScreen } from "../pages/login";
 import { OnboardingWizard } from "../pages/onboarding";
@@ -47,8 +61,6 @@ type NavEntry = {
   moduleKey?: string;
   /** Starts a new group: a little air above this entry. */
   gapBefore?: boolean;
-  /** Sub-paths that have their own sidebar entry, so this one isn't highlighted there. */
-  notActiveUnder?: string[];
   children?: NavLeaf[];
 };
 
@@ -110,14 +122,7 @@ const UTILITY_NAV: NavEntry[] = [
   { label: "Team Members", to: "/team-members", moduleKey: "teamMembers" },
   { label: "Items and Services", to: "/items", moduleKey: "itemsAndServices" },
   { label: "Bank Connections", to: "/banking", moduleKey: "banking" },
-  {
-    label: "Settings",
-    to: "/settings",
-    moduleKey: "settings",
-    notActiveUnder: ["/settings/mcp"],
-  },
-  // Every member manages their own AI connections and tokens, so this has no module.
-  { label: "AI Assistants", to: "/settings/mcp" },
+  { label: "Settings", to: "/settings/profile" },
 ];
 
 const SHORTCUTS_LIST: Array<{
@@ -174,7 +179,7 @@ function isPublicPath(pathname: string): boolean {
 
 export function AppShell() {
   const currentPathname = useRouterState({ select: (s) => s.location.pathname });
-  // Default tab title for the page ("Invoices · Freshbos"). A layout effect, so a page's own
+  // Default tab title for the page ("Invoices · LIT Accounting"). A layout effect, so a page's own
   // usePageTitle (a normal effect) runs after it and wins.
   useLayoutEffect(() => {
     document.title = formatPageTitle(titleForPath(currentPathname));
@@ -305,7 +310,6 @@ function AuthenticatedAppInner({
       return undefined;
     },
   });
-  const [accountProfileModalOpen, setAccountProfileModalOpen] = useState(false);
   // Off-canvas navigation on small screens; closes whenever the route changes.
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => setNavOpen(false), [currentPath]);
@@ -423,11 +427,10 @@ function AuthenticatedAppInner({
           agentPendingCount={agent?.pendingFollowups.length ?? 0}
           pathname={currentPath}
           onOpenShortcuts={() => setShortcutsModalOpen(true)}
-          onOpenAccountProfile={() => setAccountProfileModalOpen(true)}
           onLogout={handleLogout}
         />
         <main className="content" id="main-content" tabIndex={-1}>
-          <UpdateBanner role={permissions.role} />
+          {currentPath === "/" && <UpdateBanner role={permissions.role} />}
           {routeAllowed ? <Outlet /> : <NoAccessScreen homeTo={firstAllowedPath(permissions)} />}
         </main>
       </div>
@@ -441,15 +444,6 @@ function AuthenticatedAppInner({
       />
 
       {canUse(permissions, "timeTracking") ? <FloatingTimer /> : null}
-
-      {accountProfileModalOpen ? (
-        <AccountProfileModal
-          session={session}
-          user={user}
-          permissions={permissions}
-          onClose={() => setAccountProfileModalOpen(false)}
-        />
-      ) : null}
 
       {shortcutsModalOpen ? (
         <ShortcutsModal permissions={permissions} onClose={() => setShortcutsModalOpen(false)} />
@@ -537,7 +531,7 @@ function Sidebar({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const profile = useBusinessProfile();
-  const businessName = session.state?.business?.name || profile.name || APP_NAME;
+  const businessName = session.state?.business?.name || profile.name || "Lambert Institute";
   const visiblePrimaryNav = PRIMARY_NAV.filter((entry) => canUse(permissions, entry.moduleKey)).map(
     (entry) => ({
       ...entry,
@@ -548,11 +542,11 @@ function Sidebar({
 
   const businessHeader = (
     <>
-      <span className="seal" aria-hidden="true" />
+      <LitSeal />
       <span className="lockup-divider" aria-hidden="true" />
       <span className="lockup-text">
         <span className="biz-name">{businessName}</span>
-        <span className="biz-role">Ledger</span>
+        <span className="biz-role">{APP_NAME}</span>
       </span>
     </>
   );
@@ -597,283 +591,31 @@ function Sidebar({
           aria-label={`${APP_NAME} ${APP_VERSION}`}
           title={`Build ${APP_COMMIT}`}
         >
-          {APP_NAME} {APP_VERSION}
+          v{APP_VERSION}
         </span>
       </div>
     </aside>
   );
 }
 
-function AccountProfileModal({
-  session,
-  user,
-  permissions,
-  onClose,
-}: {
-  session: SessionHandle;
-  user: SessionUser;
-  permissions: SessionPermissions;
-  onClose: () => void;
-}) {
-  const toast = useToast();
-  const navigate = useNavigate();
-  useEscape(onClose);
-
-  const [firstName, setFirstName] = useState(user.firstName);
-  const [lastName, setLastName] = useState(user.lastName);
-  const [email, setEmail] = useState(user.email);
-  const [phone, setPhone] = useState(user.phone);
-  const [timezone, setTimezone] = useState(user.timezone);
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [savingPassword, setSavingPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-
-  const timezones = useMemo(() => {
-    const list = timezoneOptions();
-    if (timezone && !list.some((z) => z.value === timezone))
-      list.unshift({ value: timezone, label: timezone });
-    return list;
-  }, [timezone]);
-
-  const handleSaveProfile = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!firstName.trim()) return setProfileError("First name is required.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      return setProfileError("Enter a valid email address.");
-    setProfileError(null);
-    setSavingProfile(true);
-    try {
-      await apiSend("/api/auth/profile", "PUT", {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        timezone,
-      });
-      await session.refreshSession();
-      toast("Profile saved", "success");
-    } catch (err) {
-      setProfileError(errorMessage(err, "Couldn't save your profile."));
-    } finally {
-      setSavingProfile(false);
-    }
-  };
-
-  const handleChangePassword = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!currentPassword) return setPasswordError("Enter your current password.");
-    const problem = passwordProblem(newPassword, confirmPassword);
-    if (problem) return setPasswordError(problem);
-    setPasswordError(null);
-    setSavingPassword(true);
-    try {
-      await apiSend("/api/auth/change-password", "POST", { currentPassword, newPassword });
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      toast("Password changed", "success");
-    } catch (err) {
-      setPasswordError(errorMessage(err, "Couldn't change your password."));
-    } finally {
-      setSavingPassword(false);
-    }
-  };
-
-  const roleLabel = permissions.roleLabel || user.role;
-
-  return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="account-title"
-        style={{ width: 620 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="modal-head" style={{ gap: 10 }}>
-          <span className="avatar">{user.initials}</span>
-          <div>
-            <h3 id="account-title">Your account</h3>
-            <div className="muted" style={{ fontSize: 12 }}>
-              {user.email}
-              {roleLabel ? ` · ${roleLabel}` : ""}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn ghost sm"
-            style={{ marginLeft: "auto" }}
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSaveProfile} noValidate>
-          <div className="modal-body">
-            <h4 className="modal-section-title">Profile</h4>
-            {profileError ? (
-              <div className="auth-error" role="alert">
-                {profileError}
-              </div>
-            ) : null}
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="acct-first">First name</label>
-                <input
-                  id="acct-first"
-                  className="input"
-                  autoComplete="given-name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="acct-last">Last name</label>
-                <input
-                  id="acct-last"
-                  className="input"
-                  autoComplete="family-name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="acct-email">Email</label>
-                <input
-                  id="acct-email"
-                  type="email"
-                  className="input"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="acct-phone">Phone</label>
-                <input
-                  id="acct-phone"
-                  type="tel"
-                  className="input"
-                  autoComplete="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </div>
-              <div className="field full">
-                <label htmlFor="acct-tz">Timezone</label>
-                <select
-                  id="acct-tz"
-                  className="select"
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value)}
-                >
-                  {timezones.map((z) => (
-                    <option key={z.value} value={z.value}>
-                      {z.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button type="submit" className="btn primary" disabled={savingProfile}>
-                {savingProfile ? "Saving…" : "Save profile"}
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <form
-          onSubmit={handleChangePassword}
-          noValidate
-          style={{ borderTop: "1px solid var(--border)" }}
-        >
-          <div className="modal-body">
-            <h4 className="modal-section-title">Change password</h4>
-            {passwordError ? (
-              <div className="auth-error" role="alert">
-                {passwordError}
-              </div>
-            ) : null}
-            <div className="form-grid">
-              <div className="field full">
-                <label htmlFor="acct-current-pw">Current password</label>
-                <input
-                  id="acct-current-pw"
-                  type="password"
-                  className="input"
-                  autoComplete="current-password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="acct-new-pw">New password</label>
-                <input
-                  id="acct-new-pw"
-                  type="password"
-                  className="input"
-                  autoComplete="new-password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                />
-                <span className="field-hint">At least {MIN_PASSWORD_LENGTH} characters.</span>
-              </div>
-              <div className="field">
-                <label htmlFor="acct-confirm-pw">Confirm new password</label>
-                <input
-                  id="acct-confirm-pw"
-                  type="password"
-                  className="input"
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                />
-              </div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button type="submit" className="btn" disabled={savingPassword}>
-                {savingPassword ? "Changing…" : "Change password"}
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <TwoFactorSettings />
-
-        <PushSettings />
-
-        <div className="modal-foot" style={{ justifyContent: "space-between" }}>
-          {canUse(permissions, "settings") ? (
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={() => {
-                onClose();
-                navigate({ to: "/settings/$section", params: { section: "profile" } });
-              }}
-            >
-              Open profile settings →
-            </button>
-          ) : (
-            <span />
-          )}
-          <button type="button" className="btn ghost" onClick={onClose}>
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+const NAV_ICONS: Record<string, typeof House> = {
+  Dashboard: House,
+  Intelligence: Sparkles,
+  Clients: Users,
+  Estimates: FileText,
+  Invoices: Receipt,
+  Payments: CreditCard,
+  Expenses: Wallet,
+  Projects: Folder,
+  "Time Tracking": Clock,
+  Accounting: BookOpen,
+  Reports: ChartColumn,
+  Apps: Blocks,
+  "Team Members": Contact,
+  "Items and Services": Package,
+  "Bank Connections": Landmark,
+  Settings,
+};
 
 function NavGroup({
   entry,
@@ -887,8 +629,11 @@ function NavGroup({
   const childActive =
     entry.children?.some((c) => pathname === c.to || pathname.startsWith(`${c.to}/`)) ?? false;
   const selfActive =
-    (pathname === entry.to || (entry.to !== "/" && pathname.startsWith(`${entry.to}/`))) &&
-    !entry.notActiveUnder?.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    pathname === entry.to ||
+    (entry.to !== "/" && pathname.startsWith(`${entry.to}/`)) ||
+    (entry.to === "/settings/profile" &&
+      (pathname === "/settings" || pathname.startsWith("/settings/")));
+  const Icon = NAV_ICONS[entry.label] ?? BookOpen;
   const [manualOpen, setManualOpen] = useState(false);
 
   const hasChildren = Boolean(entry.children && entry.children.length > 0);
@@ -902,6 +647,7 @@ function NavGroup({
           to={entry.to}
           className={`nav-item ${isUtility ? "nav-item--utility" : ""} ${selfActive || childActive ? "active" : ""}`}
         >
+          <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
           <span>{entry.label}</span>
         </Link>
         {hasChildren ? (
@@ -991,7 +737,6 @@ function TopBar({
   agentPendingCount,
   pathname,
   onOpenShortcuts,
-  onOpenAccountProfile,
   onLogout,
 }: {
   navOpen: boolean;
@@ -1005,7 +750,6 @@ function TopBar({
   agentPendingCount: number;
   pathname: string;
   onOpenShortcuts: () => void;
-  onOpenAccountProfile: () => void;
   onLogout: () => Promise<void>;
 }) {
   const [open, setOpen] = useState<"notifications" | "help" | "account" | null>(null);
@@ -1075,10 +819,7 @@ function TopBar({
         aria-keyshortcuts="Meta+K Control+K"
         onClick={onOpenCommand}
       >
-        <span className="ask-prompt" aria-hidden="true">
-          ›
-        </span>
-        <span className="ask-cursor" aria-hidden="true" />
+        <Search size={17} aria-hidden="true" />
         <span className="ask-text">{askPlaceholderForPath(pathname)}</span>
         <kbd className="ask-kbd">⌘K</kbd>
       </button>
@@ -1088,13 +829,16 @@ function TopBar({
       <button
         type="button"
         className={`copilot-btn ${agentOpen ? "is-open" : ""}`}
+        aria-label={agentOpen ? "Close agent" : "Ask agent"}
         title={agentOpen ? "Close the ledger assistant (⌘J)" : "Open the ledger assistant (⌘J)"}
         aria-pressed={agentOpen}
         aria-keyshortcuts="Meta+J Control+J"
         onClick={onToggleAgent}
       >
         <span className={`copilot-dot ${agentConnected ? "live" : ""}`} aria-hidden="true" />
-        <span>Ledger</span>
+        <span className="agent-label">
+          Ask<span className="agent-word"> agent</span>
+        </span>
         {agentPendingCount > 0 ? (
           <span className="copilot-count" aria-label={`${agentPendingCount} follow-ups`}>
             {agentPendingCount}
@@ -1206,32 +950,27 @@ function TopBar({
                 <div className="name">{user.name}</div>
                 <div
                   className="muted"
-                  style={{ fontSize: 11.5, overflow: "hidden", textOverflow: "ellipsis" }}
+                  style={{ fontSize: 14, overflow: "hidden", textOverflow: "ellipsis" }}
                 >
                   {user.email}
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(null);
-                onOpenAccountProfile();
-              }}
-            >
-              <User size={16} /> Your account
-            </button>
-            {canUse(permissions, "settings") ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(null);
-                  navigate({ to: "/settings" });
-                }}
-              >
-                <Settings size={16} /> Settings
-              </button>
-            ) : null}
+            {sections.map(({ id, label, Icon }) =>
+              id === "workspace" && !canUse(permissions, "settings") ? null : (
+                <button
+                  type="button"
+                  key={id}
+                  onClick={() => {
+                    setOpen(null);
+                    void navigate({ to: settingsPaths[id] });
+                  }}
+                >
+                  <Icon size={16} />
+                  {label}
+                </button>
+              ),
+            )}
             <button
               type="button"
               onClick={() => {
@@ -1239,7 +978,7 @@ function TopBar({
                 void onLogout();
               }}
             >
-              <LogOut size={16} /> Log out
+              <LogOut size={16} /> Sign out
             </button>
           </div>
         )}

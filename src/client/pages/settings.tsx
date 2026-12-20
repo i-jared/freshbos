@@ -5,17 +5,7 @@ import { LockedSettingsNote } from "../components/locked-settings-note";
 import type { ReactNode } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  Download,
-  Edit2,
-  KeyRound,
-  Mail,
-  Plus,
-  ShieldCheck,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { ArrowLeft, Download, Edit2, Mail, Plus, Trash2, Upload } from "lucide-react";
 import {
   apiGet,
   useCreateResource,
@@ -30,8 +20,8 @@ import { DatePicker, Select, Toggle } from "../components/inputs";
 import { useToast } from "../components/toast";
 import { PaperDocumentSheet } from "../components/kit";
 import { NotificationSettings } from "./notification-settings";
-import { APP_NAME } from "../../shared/app-info";
-import { MIN_PASSWORD_LENGTH } from "../../shared/password-policy";
+import { APP_NAME, APP_SLUG } from "../../shared/app-info";
+import { SettingsNavigation } from "../components/SettingsNavigation";
 import { timeWeekStart } from "../../shared/time-entry-times";
 import { ROLE_DEFINITIONS } from "../../shared/roles";
 import {
@@ -458,8 +448,8 @@ const SECTIONS: SettingsSectionMeta[] = [
   {
     // Its own page (/settings/mcp, src/client/pages/mcp-settings.tsx).
     id: "mcp",
-    title: "AI Assistants & MCP",
-    desc: "Connect Claude, ChatGPT, Cursor and other AI assistants over MCP, and manage access tokens",
+    title: "API & MCP",
+    desc: "Connect Claude, ChatGPT, Cursor and other AI assistants over MCP, and manage API keys",
     icon: (
       <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
         <rect
@@ -932,7 +922,7 @@ export function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "freshbos-settings-export.json";
+    a.download = `${APP_SLUG}-settings-export.json`;
     a.click();
     URL.revokeObjectURL(url);
     toast("Downloaded settings export", "success");
@@ -940,12 +930,8 @@ export function SettingsPage() {
   };
 
   return (
-    <div style={{ maxWidth: 1080, paddingBottom: 48 }}>
-      <div className="page-head">
-        <div>
-          <h1>Settings</h1>
-        </div>
-      </div>
+    <div className="lit-settings">
+      <SettingsNavigation current="workspace" />
 
       {isError ? (
         <div className="card pad" style={{ marginBottom: 20, color: "var(--red)" }}>
@@ -1127,10 +1113,6 @@ export function SettingsPage() {
  * ========================================================================== */
 
 const EXTRA_META: Record<string, { title: string; desc: string }> = {
-  profile: {
-    title: "Account Profile & Security",
-    desc: "Manage your personal profile and password",
-  },
   billing: {
     title: "Billing",
     desc: `${APP_NAME} is self-hosted: there is no subscription`,
@@ -2544,8 +2526,8 @@ export function SettingsDetailPage() {
                 "Optional. "
               )}
               With it, owners and admins can enter a client's card themselves from an invoice (
-              <strong>Charge card</strong>, FreshBooks Advanced Payments). The card goes straight to
-              Stripe in Stripe's own secure field; Freshbos never sees it.
+              <strong>Charge card</strong>, FreshBooks Advanced Payments). Stripe's secure field
+              sends the card number directly to Stripe. {APP_NAME} never sees it.
             </div>
             {allSettings?.payments.stripeKeyModeMismatch ? (
               <div style={{ fontSize: 12.5, color: "var(--amber)", marginTop: -8 }}>
@@ -2603,7 +2585,7 @@ export function SettingsDetailPage() {
                     }}
                   >
                     Clients can choose PayPal instead of a card when they pay an invoice. Payments
-                    are recorded when PayPal confirms them, and can be refunded from Freshbos.
+                    are recorded when PayPal confirms them, and can be refunded from {APP_NAME}.
                   </div>
                 </div>
               </div>
@@ -2693,9 +2675,6 @@ export function SettingsDetailPage() {
           </div>
         );
       }
-
-      case "profile":
-        return <ProfileSection />;
 
       case "reminders":
         return <RemindersSettings />;
@@ -2920,7 +2899,7 @@ export function SettingsDetailPage() {
             gap: 2,
           }}
         >
-          {[...sections, { id: "profile", title: "Account Profile & Security" }].map((s) => {
+          {[...sections, { id: "profile", title: "Profile & security" }].map((s) => {
             const active = s.id === section;
             return (
               <button
@@ -3045,209 +3024,6 @@ export function SettingsDetailPage() {
           </div>
         </Modal>
       )}
-    </div>
-  );
-}
-
-/* ============================================================================
- * Profile & password (never goes through /api/settings)
- * ========================================================================== */
-
-function ProfileSection() {
-  const toast = useToast();
-  const qc = useQueryClient();
-  const { data: user, isLoading, isError } = useSessionUser();
-  const [profile, setProfile] = useState<SessionUserInfo>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    timezone: "",
-  });
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
-  const [savingPw, setSavingPw] = useState(false);
-  const loadedRef = useRef(false);
-
-  useEffect(() => {
-    if (user && !loadedRef.current) {
-      loadedRef.current = true;
-      setProfile({ ...user, timezone: user.timezone || browserTimeZone() });
-    }
-  }, [user]);
-
-  if (isLoading) return <Loading />;
-  if (isError || !user) {
-    return (
-      <p style={{ fontSize: 13.5, color: "var(--red)" }}>
-        Couldn't load your profile. Try signing in again.
-      </p>
-    );
-  }
-
-  const setP = (k: keyof SessionUserInfo) => (v: string) => setProfile((p) => ({ ...p, [k]: v }));
-
-  const saveProfile = async () => {
-    if (!profile.email.trim() || !isValidEmail(profile.email)) {
-      toast("Enter a valid email address", "error");
-      return;
-    }
-    setSavingProfile(true);
-    try {
-      await sendJson("/api/auth/profile", "PUT", {
-        firstName: profile.firstName.trim(),
-        lastName: profile.lastName.trim(),
-        email: profile.email.trim(),
-        // The session may not include a phone; don't send "" (which would wipe a stored one) unless it was edited.
-        ...(profile.phone.trim() || user.phone ? { phone: profile.phone.trim() } : {}),
-        timezone: profile.timezone,
-      });
-      await qc.invalidateQueries({ queryKey: ["settings", "session-user"] });
-      await qc.invalidateQueries({ queryKey: ["auth-session"] });
-      toast("Profile saved", "success");
-    } catch (e) {
-      toast(`Couldn't save profile: ${errMsg(e)}`, "error");
-    } finally {
-      setSavingProfile(false);
-    }
-  };
-
-  const changePassword = async () => {
-    if (!pw.current) {
-      toast("Enter your current password", "error");
-      return;
-    }
-    if (pw.next.length < MIN_PASSWORD_LENGTH) {
-      toast(`New password must be at least ${MIN_PASSWORD_LENGTH} characters`, "error");
-      return;
-    }
-    if (pw.next !== pw.confirm) {
-      toast("New passwords don't match", "error");
-      return;
-    }
-    setSavingPw(true);
-    try {
-      await sendJson("/api/auth/change-password", "POST", {
-        currentPassword: pw.current,
-        newPassword: pw.next,
-      });
-      setPw({ current: "", next: "", confirm: "" });
-      toast("Password changed", "success");
-    } catch (e) {
-      toast(`Couldn't change password: ${errMsg(e)}`, "error");
-    } finally {
-      setSavingPw(false);
-    }
-  };
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <div>
-        <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", margin: "0 0 4px" }}>
-          Personal Profile
-        </h3>
-        <p style={{ fontSize: 13, color: "var(--text-faint)", margin: "0 0 16px" }}>
-          Your {APP_NAME} login details.
-        </p>
-        <div className="form-grid">
-          <TextField label="First Name" value={profile.firstName} onChange={setP("firstName")} />
-          <TextField label="Last Name" value={profile.lastName} onChange={setP("lastName")} />
-          <TextField
-            label="Account Email"
-            value={profile.email}
-            onChange={setP("email")}
-            type="email"
-            required
-          />
-          <TextField label="Phone" value={profile.phone} onChange={setP("phone")} />
-          <Field label="Time Zone">
-            <Select
-              value={profile.timezone}
-              options={timeZoneOptions(profile.timezone)}
-              onChange={setP("timezone")}
-              searchable
-            />
-          </Field>
-        </div>
-        <div style={{ marginTop: 14 }}>
-          <button
-            type="button"
-            className="btn primary"
-            onClick={saveProfile}
-            disabled={savingProfile}
-          >
-            {savingProfile ? "Saving…" : "Save Profile"}
-          </button>
-        </div>
-      </div>
-
-      <hr style={{ border: "none", borderTop: "1px solid var(--border)", margin: 0 }} />
-
-      <div>
-        <h3
-          style={{
-            fontSize: 16,
-            fontWeight: 700,
-            color: "var(--text)",
-            margin: "0 0 4px",
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <KeyRound size={16} /> Change Password
-        </h3>
-        <p style={{ fontSize: 13, color: "var(--text-faint)", margin: "0 0 16px" }}>
-          Use at least {MIN_PASSWORD_LENGTH} characters. You'll need your current password.
-        </p>
-        <div className="form-grid">
-          <TextField
-            label="Current Password"
-            value={pw.current}
-            onChange={(v) => setPw((p) => ({ ...p, current: v }))}
-            type="password"
-          />
-          <div />
-          <TextField
-            label="New Password"
-            value={pw.next}
-            onChange={(v) => setPw((p) => ({ ...p, next: v }))}
-            type="password"
-          />
-          <TextField
-            label="Confirm New Password"
-            value={pw.confirm}
-            onChange={(v) => setPw((p) => ({ ...p, confirm: v }))}
-            type="password"
-          />
-        </div>
-        <div style={{ marginTop: 14 }}>
-          <button type="button" className="btn" onClick={changePassword} disabled={savingPw}>
-            {savingPw ? "Changing…" : "Change Password"}
-          </button>
-        </div>
-      </div>
-
-      <hr style={{ border: "none", borderTop: "1px solid var(--border)", margin: 0 }} />
-
-      <div
-        style={{
-          fontSize: 13,
-          color: "var(--text-faint)",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <ShieldCheck size={16} color="var(--accent)" />
-        <span>
-          To add or remove people, go to{" "}
-          <Link to="/team-members" style={{ color: "var(--accent)", fontWeight: 600 }}>
-            Team Members
-          </Link>
-          .
-        </span>
-      </div>
     </div>
   );
 }

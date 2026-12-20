@@ -83,6 +83,7 @@ import { Route as appSettingsDotaiRouteImport } from "./routes/app/settings.ai"
 import { Route as appSettingsDotbackupsRouteImport } from "./routes/app/settings.backups"
 import { Route as appSettingsDotimportRouteImport } from "./routes/app/settings.import"
 import { Route as appSettingsDotmcpRouteImport } from "./routes/app/settings.mcp"
+import { Route as appSettingsDotprofileRouteImport } from "./routes/app/settings.profile"
 import { Route as appSettingsDotwebhooksRouteImport } from "./routes/app/settings.webhooks"
 import { Route as appVendorsDotnewRouteImport } from "./routes/app/vendors.new"
 import { Route as ApiAdminExportRouteImport } from "./routes/api/admin/export"
@@ -656,6 +657,11 @@ const appSettingsDotimportRoute = appSettingsDotimportRouteImport.update({
 const appSettingsDotmcpRoute = appSettingsDotmcpRouteImport.update({
   id: "/settings/mcp",
   path: "/settings/mcp",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const appSettingsDotprofileRoute = appSettingsDotprofileRouteImport.update({
+  id: "/settings/profile",
+  path: "/settings/profile",
   getParentRoute: () => rootRouteImport,
 } as any)
 const appSettingsDotwebhooksRoute = appSettingsDotwebhooksRouteImport.update({
@@ -1852,6 +1858,7 @@ export interface FileRoutesByFullPath {
   "/settings/backups": typeof appSettingsDotbackupsRoute
   "/settings/import": typeof appSettingsDotimportRoute
   "/settings/mcp": typeof appSettingsDotmcpRoute
+  "/settings/profile": typeof appSettingsDotprofileRoute
   "/settings/webhooks": typeof appSettingsDotwebhooksRoute
   "/vendors/new": typeof appVendorsDotnewRoute
   "/api/admin/export": typeof ApiAdminExportRoute
@@ -2129,6 +2136,7 @@ export interface FileRoutesByTo {
   "/settings/backups": typeof appSettingsDotbackupsRoute
   "/settings/import": typeof appSettingsDotimportRoute
   "/settings/mcp": typeof appSettingsDotmcpRoute
+  "/settings/profile": typeof appSettingsDotprofileRoute
   "/settings/webhooks": typeof appSettingsDotwebhooksRoute
   "/vendors/new": typeof appVendorsDotnewRoute
   "/api/admin/export": typeof ApiAdminExportRoute
@@ -2407,6 +2415,7 @@ export interface FileRoutesById {
   "/settings/backups": typeof appSettingsDotbackupsRoute
   "/settings/import": typeof appSettingsDotimportRoute
   "/settings/mcp": typeof appSettingsDotmcpRoute
+  "/settings/profile": typeof appSettingsDotprofileRoute
   "/settings/webhooks": typeof appSettingsDotwebhooksRoute
   "/vendors/new": typeof appVendorsDotnewRoute
   "/api/admin/export": typeof ApiAdminExportRoute
@@ -2686,6 +2695,7 @@ export interface FileRouteTypes {
     | "/settings/backups"
     | "/settings/import"
     | "/settings/mcp"
+    | "/settings/profile"
     | "/settings/webhooks"
     | "/vendors/new"
     | "/api/admin/export"
@@ -2963,6 +2973,7 @@ export interface FileRouteTypes {
     | "/settings/backups"
     | "/settings/import"
     | "/settings/mcp"
+    | "/settings/profile"
     | "/settings/webhooks"
     | "/vendors/new"
     | "/api/admin/export"
@@ -3240,6 +3251,7 @@ export interface FileRouteTypes {
     | "/settings/backups"
     | "/settings/import"
     | "/settings/mcp"
+    | "/settings/profile"
     | "/settings/webhooks"
     | "/vendors/new"
     | "/api/admin/export"
@@ -3518,6 +3530,7 @@ export interface RootRouteChildren {
   appSettingsDotbackupsRoute: typeof appSettingsDotbackupsRoute
   appSettingsDotimportRoute: typeof appSettingsDotimportRoute
   appSettingsDotmcpRoute: typeof appSettingsDotmcpRoute
+  appSettingsDotprofileRoute: typeof appSettingsDotprofileRoute
   appSettingsDotwebhooksRoute: typeof appSettingsDotwebhooksRoute
   appVendorsDotnewRoute: typeof appVendorsDotnewRoute
   ApiAdminExportRoute: typeof ApiAdminExportRoute
@@ -4148,6 +4161,13 @@ declare module "@tanstack/react-router" {
       path: "/settings/mcp"
       fullPath: "/settings/mcp"
       preLoaderRoute: typeof appSettingsDotmcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/settings/profile": {
+      id: "/settings/profile"
+      path: "/settings/profile"
+      fullPath: "/settings/profile"
+      preLoaderRoute: typeof appSettingsDotprofileRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/settings/webhooks": {
@@ -6265,6 +6285,7 @@ const rootRouteChildren: RootRouteChildren = {
   appSettingsDotbackupsRoute: appSettingsDotbackupsRoute,
   appSettingsDotimportRoute: appSettingsDotimportRoute,
   appSettingsDotmcpRoute: appSettingsDotmcpRoute,
+  appSettingsDotprofileRoute: appSettingsDotprofileRoute,
   appSettingsDotwebhooksRoute: appSettingsDotwebhooksRoute,
   appVendorsDotnewRoute: appVendorsDotnewRoute,
   ApiAdminExportRoute: ApiAdminExportRoute,

@@ -16,7 +16,7 @@
  *   stops as "failed" and "Retry" resumes it from the same place.
  * - A resource FreshBooks refuses (e.g. 403 for a missing scope) is marked skipped, like the CLI does.
  * - Records are written with the same importers as the CLI (src/importers), so re-runs are
- *   idempotent and never touch records created in Freshbos.
+ *   idempotent and never touch records created here.
  * - Receipts and the logo are downloaded into the FILES bucket through FileStorage.
  */
 import type { SqliteDatabase } from "../../db/d1-adapter";
@@ -812,7 +812,7 @@ async function prepareFiles(
   };
 }
 
-/** Adds a batch's counts to a resource, and reports records that clash with records created in Freshbos. */
+/** Adds a batch's counts to a resource, and reports records that clash with records created here. */
 function addBatch(state: StepState, resource: ResourceProgress, result: BatchResult, at: string) {
   resource.imported += result.imported;
   resource.skipped += result.skipped;
@@ -821,7 +821,7 @@ function addBatch(state: StepState, resource: ResourceProgress, result: BatchRes
     state.errors.push({
       at,
       step: resource.label,
-      message: `Not imported, because records created in Freshbos already use these ids: ${result.conflicts.slice(0, 20).join(", ")}${result.conflicts.length > 20 ? ", …" : ""}`,
+      message: `Not imported, because records created here already use these ids: ${result.conflicts.slice(0, 20).join(", ")}${result.conflicts.length > 20 ? ", …" : ""}`,
     });
   }
 }

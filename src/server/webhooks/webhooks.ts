@@ -23,7 +23,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { DatabaseClient, SqliteDatabase } from "../../db/d1-adapter";
 import { checkApiEndpointPermission } from "../../shared/api-permissions";
-import { APP_NAME } from "../../shared/app-info";
+import { APP_NAME, APP_SLUG } from "../../shared/app-info";
 import { ROLE_DEFINITIONS } from "../../shared/roles";
 import { WEBHOOK_TEST_EVENT, webhookResourceFor } from "../../shared/webhook-events";
 import type { WebhookAction } from "../../shared/webhook-events";
@@ -506,7 +506,7 @@ async function attempt(
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
         "content-type": "application/json",
-        "user-agent": `${APP_NAME}-Webhooks/1.0`,
+        "user-agent": `${APP_SLUG}-Webhooks/1.0`,
         [SIGNATURE_HEADER]: signatureHeader(secret, timestamp, row.payload),
         "Freshbos-Event": row.event_name,
         "Freshbos-Event-Id": row.event_id,

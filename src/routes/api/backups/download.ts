@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { APP_SLUG } from "../../../shared/app-info";
 import { backupSqlLines } from "../../../scripts/lib/backup-file";
 import type { ExportApi } from "../../../scripts/lib/backup-file";
 import { apiHandlers, callOp, opResponse } from "../../../server/rpc";
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/api/backups/download")({
         return new Response(body, {
           headers: {
             "Content-Type": "application/sql; charset=utf-8",
-            "Content-Disposition": `attachment; filename="freshbos-backup-${date}.sql"`,
+            "Content-Disposition": `attachment; filename="${APP_SLUG}-backup-${date}.sql"`,
           },
         });
       },

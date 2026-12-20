@@ -7,6 +7,7 @@
  * FreshBooks' Charge Card with a saved card.
  */
 import { useEffect, useRef, useState } from "react";
+import { APP_NAME } from "../../shared/app-info";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CreditCard } from "lucide-react";
 import { apiGet, apiSend, errorMessage } from "../lib/api";
@@ -461,8 +462,8 @@ export function ChargeCardModal({
           {enteringCard ? (
             <>
               <p className="muted" style={{ margin: "8px 0 0" }}>
-                Enter the card your client gave you. It goes straight to Stripe in Stripe's secure
-                field; Freshbos never sees the card number.
+                Enter your client's card in Stripe's secure field. {APP_NAME} never sees the card
+                number.
               </p>
               <div ref={mountRef} style={{ margin: "12px 0", minHeight: 120 }} />
             </>

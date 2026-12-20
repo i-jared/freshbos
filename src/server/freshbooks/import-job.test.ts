@@ -524,7 +524,7 @@ describe("Import from FreshBooks (in-app)", () => {
       job.errors.some(
         (e) =>
           e.step === "Clients" &&
-          e.message.includes("records created in Freshbos already use these ids: 1"),
+          e.message.includes("records created here already use these ids: 1"),
       ),
     ).toBe(true);
     expect(
@@ -573,7 +573,7 @@ describe("Import from FreshBooks (in-app)", () => {
       fetched: 2,
       conflicts: 0,
     });
-    expect(job.errors.filter((e) => e.message.includes("records created in Freshbos"))).toEqual([]);
+    expect(job.errors.filter((e) => e.message.includes("records created here"))).toEqual([]);
     expect(count(app, "source_records", "endpoint_id = 'expenseCategories'")).toBe(2);
   });
 

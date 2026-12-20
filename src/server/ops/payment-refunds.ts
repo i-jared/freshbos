@@ -127,7 +127,7 @@ function loadRefundable(ctx: OpContext, sourceId: string) {
   if (!order || !paymentIntentId)
     throw new OpError(
       409,
-      "Only payments made online through Stripe or PayPal can be refunded from Freshbos. Record other refunds by editing the payment.",
+      "Only payments made online through Stripe or PayPal can be refunded here. Record other refunds by editing the payment.",
     );
   if (isSharedCharge(order))
     throw new OpError(
@@ -363,7 +363,7 @@ async function createRefund(
     // was used). Say so: the next sync records it once the credit is freed.
     throw new OpError(
       409,
-      `${gateway.name} refunded ${formatMinor(amountMinor)} ${state.currency}, but Freshbos couldn't record it: ${err instanceof Error ? err.message : String(err)}`,
+      `${gateway.name} refunded ${formatMinor(amountMinor)} ${state.currency}, but we couldn't record it: ${err instanceof Error ? err.message : String(err)}`,
     );
   }
   return {

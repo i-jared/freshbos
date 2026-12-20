@@ -3,7 +3,7 @@ import { APP_NAME } from "../../shared/app-info";
 /**
  * The Institute seal. The artwork lives once in public/seal.svg and is applied as a CSS mask
  * (.seal in lambert-theme.css), so it takes the surrounding text colour on paper and on obsidian.
- * public/favicon.svg is the same seal on a paper disc.
+ * public/favicon.svg is a simplified seal for browser tabs.
  */
 export function LogoMark({ size = 28, title = APP_NAME }: { size?: number; title?: string }) {
   return (

@@ -1,5 +1,5 @@
 /**
- * "Connect your AI assistant" content for Settings → AI Assistants & MCP (`/settings/mcp`): setup steps for
+ * "Connect your AI assistant" content for Settings → API & MCP (`/settings/mcp`): setup steps for
  * common MCP clients, filled in with this install's endpoint, and example prompts.
  *
  * Steps were checked against each client's docs (December 2026):
@@ -10,6 +10,8 @@
  * - Cursor: https://cursor.com/docs/mcp
  * - VS Code: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
  */
+
+import { APP_NAME, APP_SLUG } from "./app-info";
 
 export type McpClientGuide = {
   id: string;
@@ -35,7 +37,7 @@ export function mcpClientGuides(
       oauth: true,
       steps: [
         "On claude.ai, open **Customize → Connectors**, then choose **Add → Add custom connector**. (Team and Enterprise owners add it under **Organization settings → Connectors**.)",
-        "Name it Freshbos and paste the MCP URL. Click **Add**, then **Connect**.",
+        `Name it ${APP_NAME} and paste the MCP URL. Click **Add**, then **Connect**.`,
         "Sign in here and click **Allow**. Tick **Read-only** if Claude should only look things up.",
         "The connector then works in Claude Desktop and the mobile apps too.",
       ],
@@ -46,11 +48,11 @@ export function mcpClientGuides(
       oauth: true,
       steps: [
         "Run this in your terminal.",
-        "Start Claude Code, run **/mcp**, pick freshbos and choose **Authenticate** to sign in.",
+        `Start Claude Code, run **/mcp**, pick ${APP_SLUG} and choose **Authenticate** to sign in.`,
       ],
       snippet: {
         label: "Terminal",
-        value: `claude mcp add --transport http freshbos ${mcpUrl}`,
+        value: `claude mcp add --transport http ${APP_SLUG} ${mcpUrl}`,
       },
     },
     {
@@ -59,7 +61,7 @@ export function mcpClientGuides(
       oauth: true,
       steps: [
         "On chatgpt.com, open **Plugins**, select **+**, then **Add custom MCP server**. On Business and Enterprise plans an admin may need to allow this first.",
-        "Name it Freshbos, paste the MCP URL under **Connection** and choose **OAuth** for authentication.",
+        `Name it ${APP_NAME}, paste the MCP URL under **Connection** and choose **OAuth** for authentication.`,
         "Accept the warning, select **Create as a plugin**, then install it and sign in here.",
       ],
     },
@@ -69,11 +71,11 @@ export function mcpClientGuides(
       oauth: true,
       steps: [
         "Add the server, then sign in with OAuth.",
-        'Prefer a token? Add `bearer_token_env_var = "FRESHBOS_TOKEN"` under `[mcp_servers.freshbos]` in `~/.codex/config.toml` and export your token as FRESHBOS_TOKEN.',
+        'Prefer a token? Add `bearer_token_env_var = "LIT_ACCOUNTING_TOKEN"` under `[mcp_servers.lit-accounting]` in `~/.codex/config.toml` and export your token as LIT_ACCOUNTING_TOKEN.',
       ],
       snippet: {
         label: "Terminal",
-        value: `codex mcp add freshbos --url ${mcpUrl}\ncodex mcp login freshbos`,
+        value: `codex mcp add ${APP_SLUG} --url ${mcpUrl}\ncodex mcp login ${APP_SLUG}`,
       },
     },
     {
@@ -86,7 +88,7 @@ export function mcpClientGuides(
       ],
       snippet: {
         label: "mcp.json",
-        value: JSON.stringify({ mcpServers: { freshbos: { url: mcpUrl } } }, null, 2),
+        value: JSON.stringify({ mcpServers: { [APP_SLUG]: { url: mcpUrl } } }, null, 2),
       },
     },
     {
@@ -99,7 +101,7 @@ export function mcpClientGuides(
       ],
       snippet: {
         label: ".vscode/mcp.json",
-        value: JSON.stringify({ servers: { freshbos: { type: "http", url: mcpUrl } } }, null, 2),
+        value: JSON.stringify({ servers: { [APP_SLUG]: { type: "http", url: mcpUrl } } }, null, 2),
       },
     },
     {
@@ -108,14 +110,14 @@ export function mcpClientGuides(
       oauth: false,
       steps: [
         "Any MCP client that speaks Streamable HTTP works. Clients that support MCP sign-in (OAuth) only need the URL.",
-        "Otherwise create a personal access token below and send it as an `Authorization: Bearer` header.",
+        "Otherwise create an API key above and send it as an `Authorization: Bearer` header.",
       ],
       snippet: {
         label: "mcp.json",
         value: JSON.stringify(
           {
             mcpServers: {
-              freshbos: { url: mcpUrl, headers: { Authorization: `Bearer ${token}` } },
+              [APP_SLUG]: { url: mcpUrl, headers: { Authorization: `Bearer ${token}` } },
             },
           },
           null,

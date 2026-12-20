@@ -3,6 +3,7 @@
  * Errors only: no Session Replay, no session tracking, no user feedback widget, and tracing only
  * when the operator sets SENTRY_TRACES_SAMPLE_RATE. Every event goes through scrubEvent().
  */
+import { APP_NAME } from "../../shared/app-info";
 import * as Sentry from "@sentry/react";
 import type { ExhaustiveDataCollection } from "@sentry/react";
 import {
@@ -68,7 +69,9 @@ export function captureClientError(error: unknown, tags: Record<string, string>)
 export async function sendClientTestError(): Promise<string> {
   const eventId = Sentry.captureException(
     // A new message each time, so the SDK never drops a repeat as a duplicate.
-    new Error(`Freshbos test error (browser, ${new Date().toISOString()}). Error tracking works.`),
+    new Error(
+      `${APP_NAME} test error (browser, ${new Date().toISOString()}). Error tracking works.`,
+    ),
     { tags: { test: "true" } },
   );
   await Sentry.flush(5000);

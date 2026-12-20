@@ -1,4 +1,10 @@
-# Freshbos
+# LIT Accounting
+
+Lambert Institute of Technology's accounting app is based on [Freshbos](https://github.com/wesbos/freshbos).
+The setup and maintenance instructions below use the upstream names for the Worker,
+storage, and integrations.
+
+## Freshbos
 
 Freshbos is open-source, self-hosted invoicing and accounting for freelancers
 and small businesses. It runs on your own Cloudflare account (Workers, a
